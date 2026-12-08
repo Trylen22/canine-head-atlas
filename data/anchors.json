@@ -137,15 +137,33 @@
 },
 "squamous-part-of-temporal-bone": {
 "pos": [
--0.47,
-0.1,
+-0.5,
+0.08,
 -0.33
 ],
 "side": "left",
 "views": [
 "surface",
 "bisected"
-]
+],
+"normal": [
+0,
+0.2,
+-1
+],
+"kind": "region",
+"outline": {
+"a": 0.2,
+"b": 0.11,
+"axis": [
+1,
+0,
+0
+],
+"only": "bone:temporal-bone",
+"region": true,
+"depth": 0.12
+}
 },
 "petrosal-part-of-the-temporal-bone": {
 "pos": [
@@ -178,15 +196,33 @@
 },
 "zygomatic-process-of-temporal-bone": {
 "pos": [
--0.3753,
--0.0281,
--0.5304
+-0.4,
+-0.03,
+-0.5
 ],
 "side": "left",
 "views": [
 "surface",
 "bisected"
-]
+],
+"normal": [
+0,
+0.3,
+-0.95
+],
+"kind": "region",
+"outline": {
+"a": 0.14,
+"b": 0.05,
+"axis": [
+1,
+0.25,
+0
+],
+"only": "bone:temporal-bone",
+"region": true,
+"depth": 0.1
+}
 },
 "basisphenoid-bone": {
 "pos": [
@@ -537,7 +573,24 @@
 "views": [
 "surface",
 "bisected"
-]
+],
+"normal": [
+-0.3,
+-0.6,
+-0.74
+],
+"kind": "region",
+"outline": {
+"a": 0.04,
+"b": 0.04,
+"axis": [
+0,
+1,
+0
+],
+"only": "bone:occipital-bone",
+"region": true
+}
 },
 "occipital-bone": {
 "pos": [
@@ -553,32 +606,68 @@
 },
 "tympanic-part-of-temporal-bone": {
 "pos": [
--0.6059,
--0.2039,
--0.2752
+-0.595,
+-0.21,
+-0.26
 ],
 "side": "left",
 "views": [
 "surface",
 "bisected"
-]
+],
+"normal": [
+0,
+-0.6,
+-0.8
+],
+"kind": "region",
+"outline": {
+"a": 0.09,
+"b": 0.12,
+"axis": [
+1,
+0,
+0
+],
+"only": "bone:temporal-bone",
+"region": true,
+"depth": 0.12
+}
 },
 "tympanic-bulla": {
 "pos": [
--0.6239,
--0.2575,
--0.2007
+-0.6,
+-0.265,
+-0.2
 ],
 "side": "left",
 "views": [
 "surface",
 "bisected"
-]
+],
+"normal": [
+0,
+-0.9,
+-0.44
+],
+"kind": "region",
+"outline": {
+"a": 0.08,
+"b": 0.085,
+"axis": [
+1,
+0,
+0
+],
+"only": "bone:temporal-bone",
+"region": true,
+"depth": 0.09
+}
 },
 "external-acoustic-meatus-osseus": {
 "pos": [
--0.575,
--0.13,
+-0.58,
+-0.148,
 -0.33
 ],
 "side": "left",
@@ -595,13 +684,14 @@
 "best": "surface",
 "kind": "opening",
 "outline": {
-"a": 0.042,
-"b": 0.034,
+"a": 0.048,
+"b": 0.042,
 "axis": [
-0.0,
-1.0,
-0.0
-]
+0,
+1,
+0
+],
+"only": "bone:temporal-bone"
 }
 },
 "promontory-of-petrous-part-of-the-tempor": {
@@ -617,15 +707,32 @@
 },
 "mastoid-process-of-temporal-bone": {
 "pos": [
--0.66,
--0.16,
+-0.666,
+-0.159,
 -0.3
 ],
 "side": "left",
 "views": [
 "surface",
 "bisected"
-]
+],
+"normal": [
+-0.5,
+0,
+-0.87
+],
+"kind": "region",
+"outline": {
+"a": 0.032,
+"b": 0.032,
+"axis": [
+0,
+1,
+0
+],
+"only": "bone:temporal-bone",
+"region": true
+}
 },
 "alar-canal": {
 "pos": [
@@ -840,7 +947,24 @@
 "views": [
 "surface",
 "bisected"
-]
+],
+"normal": [
+0.3,
+-0.5,
+-0.8
+],
+"kind": "region",
+"outline": {
+"a": 0.03,
+"b": 0.035,
+"axis": [
+0,
+0,
+1
+],
+"only": "bone:temporal-bone",
+"region": true
+}
 },
 "stylomastoid-foramen": {
 "pos": [
@@ -884,9 +1008,9 @@
 },
 "palatine-fissure": {
 "pos": [
-0.85,
--0.22,
--0.1177
+0.845,
+-0.17,
+-0.037
 ],
 "side": "left",
 "views": [
@@ -894,21 +1018,22 @@
 "bisected"
 ],
 "normal": [
-0.0,
--1.0,
-0.0
+0,
+-1,
+0
 ],
-"ring": 0.02,
+"ring": 0.026,
 "best": "surface",
 "kind": "opening",
 "outline": {
-"a": 0.036,
-"b": 0.012,
+"a": 0.058,
+"b": 0.026,
 "axis": [
-1.0,
-0.0,
-0.0
-]
+1,
+0,
+0
+],
+"depth": 0.03
 }
 },
 "choanae": {
@@ -1099,9 +1224,9 @@
 },
 "mental-foramina": {
 "pos": [
-0.525,
--0.405,
--0.1116
+0.776,
+-0.394,
+-0.087
 ],
 "side": "left",
 "views": [
@@ -1109,22 +1234,37 @@
 "bisected"
 ],
 "normal": [
-0.0,
-0.0,
--1.0
+0.08,
+-0.31,
+-0.95
 ],
-"ring": 0.012,
+"ring": 0.014,
 "best": "surface",
 "kind": "opening",
 "outline": {
-"a": 0.014,
-"b": 0.011,
+"a": 0.02,
+"b": 0.014,
 "axis": [
-1.0,
-0.0,
-0.0
+1,
+0,
+0
+]
+},
+"mirror": true,
+"also": [
+{
+"pos": [
+0.52,
+-0.425,
+-0.135
+],
+"normal": [
+0.29,
+-0.06,
+-0.95
 ]
 }
+]
 },
 "condylar-process": {
 "pos": [
@@ -2574,7 +2714,8 @@
 "views": [
 "surface",
 "bisected"
-]
+],
+"mesh": "m-tongue:tongue"
 },
 "filiform-and-conical-papillae": {
 "pos": [
@@ -3070,28 +3211,6 @@
 "side": "left",
 "views": [
 "surface",
-"bisected"
-]
-},
-"vocalis-m-know-as-a-concept-see-on-prose": {
-"pos": [
--0.83,
--0.51,
--0.03
-],
-"side": "left",
-"views": [
-"bisected"
-]
-},
-"vocal-ligament-know-as-a-concept": {
-"pos": [
--0.82,
--0.495,
--0.012
-],
-"side": "median",
-"views": [
 "bisected"
 ]
 },
@@ -3838,5 +3957,41 @@
 "bisected"
 ],
 "mesh": "s-hypoglossal-n-cranial-n-xii"
+},
+"root-of-the-tongue": {
+"pos": [
+-0.3,
+-0.31,
+-0.05
+],
+"side": "left",
+"views": [
+"surface",
+"bisected"
+]
+},
+"body-of-the-tongue": {
+"pos": [
+0.35,
+-0.27,
+-0.06
+],
+"side": "left",
+"views": [
+"surface",
+"bisected"
+]
+},
+"apex-of-the-tongue": {
+"pos": [
+0.9,
+-0.3,
+-0.04
+],
+"side": "left",
+"views": [
+"surface",
+"bisected"
+]
 }
 }

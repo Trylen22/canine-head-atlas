@@ -106,6 +106,8 @@ button { cursor: pointer; }
 .layer input[type="checkbox"], .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 .layer input[type="range"] { width: 100%; height: 16px; accent-color: var(--accent); margin: 0; }
 .layer.off .lname { color: var(--fg-3); }
+.seg.bones { margin: 4px 0 6px; }
+.seg.bones button { font-size: 12.5px; padding-inline: 2px; white-space: nowrap; min-width: 0; }
 .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; color: var(--fg-2); }
 
 .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 2px; gap: 2px; box-shadow: var(--shadow); }

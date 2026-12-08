@@ -8,6 +8,7 @@ Open `index.html` through any static web server (GitHub Pages works as is).
 ## What it does
 
 - Real CT skull and mandible, with 14 named bone regions.
+- The mandible can be taken off the skull or shown on its own (Layers, under 1. Bone).
 - Layers, following the terms list:
   1. Bone, with fossae, foramina and fissures
   2. Nerves and blood vessels: a. superficial, b. deep
@@ -17,7 +18,7 @@ Open `index.html` through any static web server (GitHub Pages works as is).
   - Bisected: split on the median plane, with the halves moved apart.
   - Tray: both halves laid cut-face up.
   - Each view can be rotated, zoomed and shown full screen (F).
-- Search for any of the 271 terms. Selecting one turns its layer on and flies the camera to it.
+- Search for any of the 272 terms. Selecting one turns its layer on and flies the camera to it.
 - Quiz mode: numbered pins, reveal, and a running score.
 
 ## Sources and credits

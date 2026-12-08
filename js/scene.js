@@ -81,7 +81,7 @@ export class Stage {
     this.floorN = new THREE.Vector3(-0.12, -1, 0).normalize(); this.floorP0 = new THREE.Vector3(-0.45, 0.20, 0); this.floorOff = 0;
     this.floorPlane = new THREE.Plane(); this.lidPlane = new THREE.Plane(); this.floorPlanes = [this.floorPlane];
     this.gF = new THREE.Group(); this.gLid = new THREE.Group(); this.scene.add(this.gF, this.gLid);
-    this.floor = false; this.floorT = 0; this.pulse = 1; this.outlines = []; this.marker = null; this.hintParts = new Set(); this.hintObjs = []; this.patches = { sel: [], aux: [] }; this.patchCache = new Map(); this.clipL = [this.planeL];
+    this.floor = false; this.floorT = 0; this.pulse = 1; this.outlines = []; this.marker = null; this.hintParts = new Set(); this.hintObjs = []; this.patches = { sel: [], aux: [] }; this.patchCache = new Map(); this.clipL = [this.planeL]; this.clipR = [this.planeR]; this.bones = 'both';
     { const base = { colorWrite: false, depthWrite: false, depthTest: false, stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, transparent: true, clippingPlanes: this.floorPlanes };
       this.stencil.F = {
         back: new THREE.MeshBasicMaterial({ ...base, side: THREE.BackSide, stencilFail: THREE.IncrementWrapStencilOp, stencilZFail: THREE.IncrementWrapStencilOp, stencilZPass: THREE.IncrementWrapStencilOp }),
@@ -234,8 +234,8 @@ export class Stage {
       c.mat.opacity = L.opacity; c.mat.color.copy(c.base).multiplyScalar(dim ? 0.6 : 1);
     }
     for (const o of [...this.outlines, ...this.hintObjs]) { const src = o.userData.src; if (!src) continue; o.visible = src.visible; const cp = src.material.clippingPlanes || null; if (o.material.clippingPlanes !== cp) { o.material.clippingPlanes = cp; o.material.needsUpdate = true; } }
-    { const want = floorOn ? this.floorPlanes : this.splitT > 0 ? this.clipL : null;
-      for (const o of [...this.patches.sel, ...this.patches.aux]) if ((o.material.clippingPlanes || null) !== want) { o.material.clippingPlanes = want; o.material.needsUpdate = true; } }
+    for (const o of [...this.patches.sel, ...this.patches.aux]) { const want = floorOn ? this.floorPlanes : this.splitT > 0 ? (o.userData.right ? this.clipR : this.clipL) : null;
+      if ((o.material.clippingPlanes || null) !== want) { o.material.clippingPlanes = want; o.material.needsUpdate = true; } }
     if (this.underlay) this.underlay.visible = floorOn && this.splitT === 0;
     if (this.shadow) this.shadow.visible = !this.noShadow && !floorOn && !(this.splitT > 0 && this.pose === 'tray');
     this.gL.visible = this.halves !== 'right' || this.splitT === 0;
@@ -288,13 +288,13 @@ export class Stage {
     let d = this.patchCache.get(spec.key); if (d) return d;
     const n = spec.normal.clone().normalize(), u = (spec.axis ? spec.axis.clone() : new THREE.Vector3(1, 0, 0)); u.addScaledVector(n, -u.dot(n));
     if (u.lengthSq() < 1e-6) { u.set(0, 0, 1).addScaledVector(n, -n.z); if (u.lengthSq() < 1e-6) u.set(1, 0, 0); }
-    u.normalize(); const v = new THREE.Vector3().crossVectors(n, u), R = Math.max(spec.a, spec.b), win = R * 0.8 + 0.02;
+    u.normalize(); const v = new THREE.Vector3().crossVectors(n, u), R = Math.max(spec.a, spec.b), win = spec.depth || R * 0.8 + 0.02, back = spec.only ? -0.75 : -0.3;
     const sphere = new THREE.Sphere(spec.pos.clone(), Math.hypot(R, win) * 1.05), c = new THREE.Vector3(), fn = new THREE.Vector3(), q = new THREE.Vector3();
     const tris = [], edges = new Map(), pts = new Map();
     const key = w => Math.round(w.x * 2e4) + ',' + Math.round(w.y * 2e4) + ',' + Math.round(w.z * 2e4);
     for (const p of this.parts) {
-      if (p.tag !== 'skull') continue;
-      if (p.side === 'R' || !p.sphere.intersectsSphere(sphere)) continue;
+      if (p.tag !== 'skull' || (spec.only && p.name !== spec.only)) continue;
+      if (p.side === (spec.side === 'right' ? 'L' : 'R') || !p.sphere.intersectsSphere(sphere)) continue;
       const g = p.geometry, P = g.attributes.position, N = g.attributes.normal, ix = g.index;
       g.boundsTree.shapecast({
         intersectsBounds: box => box.intersectsSphere(sphere),
@@ -302,7 +302,7 @@ export class Stage {
           c.copy(tri.a).add(tri.b).add(tri.c).multiplyScalar(1 / 3).sub(spec.pos);
           const x = c.dot(u), y = c.dot(v), z = c.dot(n);
           if ((x / spec.a) ** 2 + (y / spec.b) ** 2 > 1 || Math.abs(z) > win) return false;
-          tri.getNormal(fn); if (fn.dot(n) < -0.3) return false;                     // the far side of thin bone
+          tri.getNormal(fn); if (fn.dot(n) < back) return false;                     // the far side of thin bone
           const id = [ix.getX(ti * 3), ix.getX(ti * 3 + 1), ix.getX(ti * 3 + 2)], ks = [];
           for (const i of id) { q.fromBufferAttribute(P, i); ks.push(key(q)); if (!pts.has(ks[ks.length - 1])) pts.set(ks[ks.length - 1], q.clone()); tris.push(q.x + N.getX(i) * 0.0004, q.y + N.getY(i) * 0.0004, q.z + N.getZ(i) * 0.0004); }
           for (let e = 0; e < 3; e++) { const a = ks[e], b = ks[(e + 1) % 3], k = a < b ? a + '|' + b : b + '|' + a; const o = edges.get(k); if (o) o.n++; else edges.set(k, { a, b, n: 1 }); }
@@ -320,7 +320,7 @@ export class Stage {
       if (loop.length >= 4) loops.push(loop.map(k => pts.get(k).clone().addScaledVector(n, 0.0012)));
     }
     const len = l => l.reduce((s2, pnt, i) => s2 + pnt.distanceTo(l[(i + 1) % l.length]), 0), tan = pnt => { q.copy(pnt).sub(spec.pos); return Math.hypot(q.dot(u), q.dot(v)); };
-    const mx = Math.max(0, ...loops.map(len)), keep = loops.filter(l => len(l) > mx * 0.18);
+    const mx = Math.max(0, ...loops.map(len)), keep = loops.filter(l => len(l) > mx * (spec.region ? 0.999 : 0.18));     // a region keeps its outer edge only
     const chaikin = l => { const o = []; for (let i = 0; i < l.length; i++) { const a = l[i], b = l[(i + 1) % l.length]; o.push(a.clone().lerp(b, 0.25), a.clone().lerp(b, 0.75)); } return o; };
     d = { tris: new Float32Array(tris), loops: keep.map(l => chaikin(chaikin(l))) };
     this.patchCache.set(spec.key, d); return d;
@@ -329,21 +329,24 @@ export class Stage {
     for (const o of this.patches[slot]) { o.parent && o.parent.remove(o); o.geometry.dispose(); o.material.dispose(); }
     this.patches[slot] = [];
     if (!spec) { this.dirty = true; return; }
-    const d = this._patchData(spec), group = spec.side === 'right' ? this.gR : this.gL;
+    for (const one of Array.isArray(spec) ? spec : [spec]) this._addPatch(slot, one, style);
+    this.refresh();
+  }
+  _addPatch(slot, spec, style) {
+    const right = spec.side === 'right', d = this._patchData(spec), group = right ? this.gR : this.gL;
     const S = { sel: { fill: 0xff8214, a: 0.46, line: 0xffb347, w: 3.2, ghost: 0.3 }, hover: { fill: 0xff8214, a: 0.24, line: 0xffb347, w: 2.2, ghost: 0 }, hint: { fill: 0x9fc6ea, a: 0.24, line: 0x86b2dc, w: 1.6, ghost: 0 } }[style];
     if (d.tris.length) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(d.tris, 3));
       const m = new THREE.MeshBasicMaterial({ color: S.fill, transparent: true, opacity: S.a, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-      const o = new THREE.Mesh(g, m); o.renderOrder = 940; group.add(o); this.patches[slot].push(o);
+      const o = new THREE.Mesh(g, m); o.renderOrder = 940; o.userData.right = right; group.add(o); this.patches[slot].push(o);
     }
     for (const loop of d.loops) {
       const flat = []; for (const pnt of [...loop, loop[0]]) flat.push(pnt.x, pnt.y, pnt.z);
       const lg = new LineGeometry(); lg.setPositions(flat);
-      const mk = (opacity, depthTest, order) => { const m = new LineMaterial({ color: S.line, linewidth: S.w, transparent: true, opacity, depthTest, depthWrite: false, toneMapped: false }); m.resolution.set(this.width, this.height); const l = new Line2(lg, m); l.renderOrder = order; group.add(l); this.patches[slot].push(l); };
-      if (S.ghost) mk(S.ghost, false, 950);
+      const mk = (opacity, depthTest, order) => { const m = new LineMaterial({ color: S.line, linewidth: S.w, transparent: true, opacity, depthTest, depthWrite: false, toneMapped: false }); m.resolution.set(this.width, this.height); const l = new Line2(lg, m); l.renderOrder = order; l.userData.right = right; group.add(l); this.patches[slot].push(l); };
+      if (S.ghost && !right && !spec.region) mk(S.ghost, false, 950);     // no see-through copy for far-side spots or broad regions
       mk(1, true, 951);
     }
-    this.refresh();
   }
   // Ring marker for point terms (foramina, canals, fossae): seated on the opening, a cone pointing
   // in along -normal, a pulse, and a dim copy drawn through whatever is in front.
@@ -388,6 +391,10 @@ export class Stage {
   }
   setFloorHeight(dy) { this.floorOff = dy; this._setFloorPlane(); this.moved = true; }
   setHover(parts) { parts = parts || []; if (parts.length === this.hovParts.size && parts.every(p => this.hovParts.has(p))) return; this.hovParts = new Set(parts); for (const p of this.parts) this._applyPart(p); this.dirty = true; }
+  // Bone layer: the whole skull, the cranium with the mandible taken off, or the mandible on its own.
+  // The hyoid and the nasal structures go with the cranium.
+  boneShown(isMandible) { return this.bones === 'both' || (this.bones === 'mandible') === !!isMandible; }
+  setBones(mode) { this.bones = mode; for (const p of this.parts) if (p.layer === 'bone') p.hidden = !this.boneShown(p.name === 'mandible'); this.refresh(); }
   setTagHidden(tag, hidden) { for (const p of this.parts) if (p.tag === tag) p.hidden = hidden; this.refresh(); }
 
   // ------------------------------------------------------------------ bisect

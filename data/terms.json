@@ -81,7 +81,7 @@
  },
  {
   "id": "squamous-part-of-temporal-bone",
-  "term": "Squamous part of temporal bone",
+  "term": "Squamous part of the temporal bone",
   "section": "Dorsal and lateral surfaces of the skull",
   "layer": "bone",
   "parent": null,
@@ -97,7 +97,7 @@
  },
  {
   "id": "zygomatic-process-of-temporal-bone",
-  "term": "Zygomatic process of temporal bone",
+  "term": "Zygomatic process of the temporal bone",
   "section": "Dorsal and lateral surfaces of the skull",
   "layer": "bone",
   "parent": null,
@@ -252,7 +252,7 @@
  },
  {
   "id": "tympanic-part-of-temporal-bone",
-  "term": "Tympanic part of temporal bone",
+  "term": "Tympanic part of the temporal bone",
   "section": "Ventral surface of the skull",
   "layer": "bone",
   "parent": null,
@@ -284,7 +284,7 @@
  },
  {
   "id": "mastoid-process-of-temporal-bone",
-  "term": "Mastoid process of temporal bone",
+  "term": "Mastoid process of the temporal bone",
   "section": "Ventral surface of the skull",
   "layer": "bone",
   "parent": null,
@@ -340,7 +340,7 @@
  },
  {
   "id": "mandibular-fossa-of-zygomatic-process-of",
-  "term": "Mandibular fossa of zygomatic process of the temporal bone",
+  "term": "Mandibular fossa of the zygomatic process of the temporal bone",
   "section": "Ventral surface of the skull",
   "layer": "bone",
   "parent": null,
@@ -380,7 +380,7 @@
  },
  {
   "id": "choanae",
-  "term": "choanae",
+  "term": "Choanae",
   "section": "Ventral surface of the skull",
   "layer": "bone",
   "parent": null,
@@ -413,7 +413,7 @@
  },
  {
   "id": "body",
-  "term": "Body",
+  "term": "Body of the mandible",
   "section": "Mandible",
   "layer": "bone",
   "parent": null,
@@ -421,7 +421,7 @@
  },
  {
   "id": "ramus",
-  "term": "Ramus",
+  "term": "Ramus of the mandible",
   "section": "Mandible",
   "layer": "bone",
   "parent": null,
@@ -429,7 +429,7 @@
  },
  {
   "id": "masseteric-fossa",
-  "term": "Masseteric fossa",
+  "term": "Masseteric fossa of the mandible",
   "section": "Mandible",
   "layer": "bone",
   "parent": null,
@@ -437,7 +437,7 @@
  },
  {
   "id": "coronoid-process",
-  "term": "Coronoid process",
+  "term": "Coronoid process of the mandible",
   "section": "Mandible",
   "layer": "bone",
   "parent": null,
@@ -469,7 +469,7 @@
  },
  {
   "id": "condylar-process",
-  "term": "Condylar process",
+  "term": "Condylar process of the mandible",
   "section": "Mandible",
   "layer": "bone",
   "parent": null,
@@ -485,7 +485,7 @@
  },
  {
   "id": "angular-process",
-  "term": "Angular process",
+  "term": "Angular process of the mandible",
   "section": "Mandible",
   "layer": "bone",
   "parent": null,
@@ -816,7 +816,7 @@
  },
  {
   "id": "nasal-vestibule-with-nasal-opening-of-na",
-  "term": "Nasal vestibule (with nasal opening of nasolacrimal duct – described later in your guide)",
+  "term": "Nasal vestibule",
   "section": "Muscles of the face (and other facial structures)",
   "layer": "ms_sup",
   "parent": null,
@@ -910,7 +910,7 @@
  },
  {
   "id": "rostral-auricular-mm-know-them-as-a-grou",
-  "term": "Rostral auricular mm. (know them as a group)",
+  "term": "Rostral auricular mm.",
   "section": "Muscles of the face (and other facial structures)",
   "layer": "ms_sup",
   "parent": null,
@@ -926,7 +926,7 @@
  },
  {
   "id": "caudal-auricular-mm-know-them-as-a-group",
-  "term": "Caudal auricular mm. (know them as a group)",
+  "term": "Caudal auricular mm.",
   "section": "Muscles of the face (and other facial structures)",
   "layer": "ms_sup",
   "parent": null,
@@ -957,7 +957,7 @@
  },
  {
   "id": "vestibule-of-the-oral-cavity",
-  "term": "Vestibule (of the oral cavity)",
+  "term": "Vestibule of the oral cavity",
   "section": "Oral cavity",
   "layer": "ms_deep",
   "parent": null,
@@ -981,10 +981,34 @@
  },
  {
   "id": "tongue-root-body-apex",
-  "term": "Tongue (root, body, apex)",
+  "term": "Tongue",
   "section": "Oral cavity",
   "layer": "ms_deep",
   "parent": null,
+  "view": "bisected"
+ },
+ {
+  "id": "root-of-the-tongue",
+  "term": "Root of the tongue",
+  "section": "Oral cavity",
+  "layer": "ms_deep",
+  "parent": "tongue-root-body-apex",
+  "view": "bisected"
+ },
+ {
+  "id": "body-of-the-tongue",
+  "term": "Body of the tongue",
+  "section": "Oral cavity",
+  "layer": "ms_deep",
+  "parent": "tongue-root-body-apex",
+  "view": "bisected"
+ },
+ {
+  "id": "apex-of-the-tongue",
+  "term": "Apex of the tongue",
+  "section": "Oral cavity",
+  "layer": "ms_deep",
+  "parent": "tongue-root-body-apex",
   "view": "bisected"
  },
  {
@@ -1037,7 +1061,7 @@
  },
  {
   "id": "mandibular-salivary-duct-don-t-need-to-d",
-  "term": "Mandibular salivary duct (don’t need to distinguish from major sublingual salivary duct)",
+  "term": "Mandibular salivary duct",
   "section": "Oral cavity",
   "layer": "ms_deep",
   "parent": null,
@@ -1045,7 +1069,7 @@
  },
  {
   "id": "major-sublingual-salivary-duct-don-t-nee",
-  "term": "Major sublingual salivary duct (don’t need to distinguish from mandibular salivary duct)",
+  "term": "Major sublingual salivary duct",
   "section": "Oral cavity",
   "layer": "ms_deep",
   "parent": null,
@@ -1061,7 +1085,7 @@
  },
  {
   "id": "sublingual-salivary-gland-monostomatic-g",
-  "term": "Sublingual salivary gland (monostomatic gland)",
+  "term": "Sublingual salivary gland",
   "section": "Oral cavity",
   "layer": "ms_deep",
   "parent": null,
@@ -1110,7 +1134,7 @@
  },
  {
   "id": "soft-palate-not-a-bold-term-here",
-  "term": "Soft palate (not a bold term here)",
+  "term": "Soft palate",
   "section": "Pharynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1134,7 +1158,7 @@
  },
  {
   "id": "semilunar-fold",
-  "term": "Semilunar fold",
+  "term": "Semilunar fold of the pharynx",
   "section": "Pharynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1142,7 +1166,7 @@
  },
  {
   "id": "nasal-opening-of-nasolacrimal-duct",
-  "term": "nasal opening of nasolacrimal duct",
+  "term": "Nasal opening of the nasolacrimal duct",
   "section": "Pharynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1150,7 +1174,7 @@
  },
  {
   "id": "nasopharynx",
-  "term": "nasopharynx",
+  "term": "Nasopharynx",
   "section": "Pharynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1158,7 +1182,7 @@
  },
  {
   "id": "laryngopharynx",
-  "term": "laryngopharynx",
+  "term": "Laryngopharynx",
   "section": "Pharynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1166,7 +1190,7 @@
  },
  {
   "id": "pharyngoesophageal-limen",
-  "term": "pharyngoesophageal limen",
+  "term": "Pharyngoesophageal limen",
   "section": "Pharynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1174,7 +1198,7 @@
  },
  {
   "id": "cricopharyngeus-m",
-  "term": "cricopharyngeus m.",
+  "term": "Cricopharyngeus m.",
   "section": "Pharynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1182,7 +1206,7 @@
  },
  {
   "id": "thyropharyngeus-m",
-  "term": "thyropharyngeus m.",
+  "term": "Thyropharyngeus m.",
   "section": "Pharynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1190,7 +1214,7 @@
  },
  {
   "id": "hyopharyngeus-m",
-  "term": "hyopharyngeus m.",
+  "term": "Hyopharyngeus m.",
   "section": "Pharynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1215,7 +1239,7 @@
  },
  {
   "id": "aryepiglottic-fold",
-  "term": "Aryepiglottic fold",
+  "term": "Aryepiglottic fold of the larynx",
   "section": "Larynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1247,7 +1271,7 @@
  },
  {
   "id": "vocal-process-of-arytenoid-cartilage",
-  "term": "Vocal process of arytenoid cartilage",
+  "term": "Vocal process of the arytenoid cartilage",
   "section": "Larynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1255,7 +1279,7 @@
  },
  {
   "id": "vocal-fold",
-  "term": "Vocal fold",
+  "term": "Vocal fold of the larynx",
   "section": "Larynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1263,7 +1287,7 @@
  },
  {
   "id": "corniculate-process-of-arytenoid-cartila",
-  "term": "Corniculate process of arytenoid cartilage",
+  "term": "Corniculate process of the arytenoid cartilage",
   "section": "Larynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1271,7 +1295,7 @@
  },
  {
   "id": "cuneiform-process-of-arytenoid-cartilage",
-  "term": "Cuneiform process of arytenoid cartilage",
+  "term": "Cuneiform process of the arytenoid cartilage",
   "section": "Larynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1279,7 +1303,7 @@
  },
  {
   "id": "vestibular-fold",
-  "term": "Vestibular fold",
+  "term": "Vestibular fold of the larynx",
   "section": "Larynx",
   "layer": "ms_deep",
   "parent": null,
@@ -1324,22 +1348,6 @@
   "layer": "ms_deep",
   "parent": null,
   "view": "surface"
- },
- {
-  "id": "vocalis-m-know-as-a-concept-see-on-prose",
-  "term": "Vocalis m. (know as a concept, see on prosections)",
-  "section": "Larynx",
-  "layer": "ms_deep",
-  "parent": null,
-  "view": "bisected"
- },
- {
-  "id": "vocal-ligament-know-as-a-concept",
-  "term": "Vocal ligament (know as a concept)",
-  "section": "Larynx",
-  "layer": "ms_deep",
-  "parent": null,
-  "view": "bisected"
  },
  {
   "id": "external-ear-group",
@@ -1577,7 +1585,7 @@
  },
  {
   "id": "external-fibrous-coat-tunic",
-  "term": "External fibrous coat (tunic",
+  "term": "External fibrous coat (tunic)",
   "section": "Eye and related structures",
   "layer": "ms_deep",
   "parent": null,
@@ -1673,7 +1681,7 @@
  },
  {
   "id": "vitreous-body",
-  "term": "Vitreous body",
+  "term": "Vitreous body of the eye",
   "section": "Eye and related structures",
   "layer": "ms_deep",
   "parent": null,
@@ -1681,7 +1689,7 @@
  },
  {
   "id": "vitreous-chamber",
-  "term": "Vitreous chamber",
+  "term": "Vitreous chamber of the eye",
   "section": "Eye and related structures",
   "layer": "ms_deep",
   "parent": null,
@@ -1689,7 +1697,7 @@
  },
  {
   "id": "aqueous-humor",
-  "term": "Aqueous humor",
+  "term": "Aqueous humor of the eye",
   "section": "Eye and related structures",
   "layer": "ms_deep",
   "parent": null,
@@ -1697,7 +1705,7 @@
  },
  {
   "id": "anterior-chamber",
-  "term": "Anterior chamber",
+  "term": "Anterior chamber of the eye",
   "section": "Eye and related structures",
   "layer": "ms_deep",
   "parent": null,
@@ -1705,7 +1713,7 @@
  },
  {
   "id": "posterior-chamber",
-  "term": "Posterior chamber",
+  "term": "Posterior chamber of the eye",
   "section": "Eye and related structures",
   "layer": "ms_deep",
   "parent": null,
@@ -1729,7 +1737,7 @@
  },
  {
   "id": "pars-optica-retinae-photosensitive-or-vi",
-  "term": "Pars optica retinae (photosensitive or visual retina)",
+  "term": "Pars optica retinae",
   "section": "Eye and related structures",
   "layer": "ms_deep",
   "parent": "internal-coat-nervous-coat-nervous-tunic",
@@ -1737,7 +1745,7 @@
  },
  {
   "id": "optic-disc-or-disk",
-  "term": "Optic disc (or disk)",
+  "term": "Optic disc",
   "section": "Eye and related structures",
   "layer": "ms_deep",
   "parent": null,
@@ -1794,7 +1802,7 @@
  },
  {
   "id": "facial-n-cranial-nerve-vii",
-  "term": "Facial n. (Cranial nerve VII)",
+  "term": "Facial n.",
   "section": "Facial nerve",
   "layer": "nv_sup",
   "parent": null,
@@ -1813,7 +1821,7 @@
  },
  {
   "id": "rostral-auricular-branches",
-  "term": "Rostral auricular branches",
+  "term": "Rostral auricular branches of the auriculopalpebral n.",
   "section": "Facial nerve",
   "layer": "nv_sup",
   "parent": "auriculopalpebral-n",
@@ -1821,7 +1829,7 @@
  },
  {
   "id": "palpebral-branches",
-  "term": "Palpebral branches",
+  "term": "Palpebral branches of the auriculopalpebral n.",
   "section": "Facial nerve",
   "layer": "nv_sup",
   "parent": "auriculopalpebral-n",
@@ -1853,7 +1861,7 @@
  },
  {
   "id": "parathyroid-glands-know-them-conceptuall",
-  "term": "Parathyroid glands (know them conceptually, but it will be hard to ID them on your cadaver)",
+  "term": "Parathyroid glands",
   "section": "Cervical Structures",
   "layer": "ms_deep",
   "parent": null,
@@ -1990,15 +1998,18 @@
  },
  {
   "id": "trigeminal-n-cranial-nerve-v",
-  "term": "Trigeminal n. (cranial nerve V)",
+  "term": "Trigeminal n.",
   "section": "Mandibular nerve",
   "layer": "nv_deep",
   "parent": null,
-  "view": "surface"
+  "view": "surface",
+  "sameAs": [
+   "trigeminal-nerve-cranial-nerve-v"
+  ]
  },
  {
   "id": "mandibular-n-not-bolded-here-in-the-book",
-  "term": "Mandibular n. (not bolded here in the book, but you need to know that the next four nerves are branches of the mandibular n.)",
+  "term": "Mandibular n.",
   "section": "Mandibular nerve",
   "layer": "nv_deep",
   "parent": "trigeminal-n-cranial-nerve-v",
@@ -2038,7 +2049,7 @@
  },
  {
   "id": "auriculotemporal-n-seen-previously-when-",
-  "term": "Auriculotemporal n. (seen previously when dissecting the facial nerve)",
+  "term": "Auriculotemporal n.",
   "section": "Mandibular nerve",
   "layer": "nv_sup",
   "parent": "trigeminal-n-cranial-nerve-v",
@@ -2079,48 +2090,51 @@
  },
  {
   "id": "olfactory-n-cranial-nerve-i-not-describe",
-  "term": "Olfactory n. (cranial nerve I) – not described in your book and not dissectable, but know it is the first cranial nerve",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Olfactory n.",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
  },
  {
   "id": "optic-n-cranial-nerve-ii-prechiasmatic-o",
-  "term": "Optic n. (cranial nerve II, prechiasmatic optic tract)",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Optic n.",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
  },
  {
   "id": "trigeminal-nerve-cranial-nerve-v",
-  "term": "Trigeminal nerve (cranial nerve V)",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Trigeminal n.",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
-  "view": "surface"
+  "view": "surface",
+  "sameAs": [
+   "trigeminal-n-cranial-nerve-v"
+  ]
  },
  {
   "id": "ophthalmic-n-branch-of-trigeminal-n-cran",
-  "term": "Ophthalmic n. (branch of trigeminal n., cranial n. V)",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Ophthalmic n.",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
  },
  {
   "id": "maxillary-n-branch-of-trigeminal-n-crani",
-  "term": "Maxillary n. (branch of trigeminal n., cranial n. V)",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Maxillary n.",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
  },
  {
   "id": "pterygopalatine-ganglion-from-cn-vii",
-  "term": "Pterygopalatine ganglion (from CN VII)",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Pterygopalatine ganglion",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
@@ -2128,15 +2142,15 @@
  {
   "id": "infraorbital-n",
   "term": "Infraorbital n.",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
  },
  {
   "id": "facial-n-cranial-nerve-vii-2",
-  "term": "Facial n. (cranial nerve VII)",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Facial n.",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface",
@@ -2146,8 +2160,8 @@
  },
  {
   "id": "distal-ganglion-of-vagus-n-cn-x",
-  "term": "Distal ganglion of vagus n. (CN X)",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Distal ganglion of vagus n.",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
@@ -2155,23 +2169,23 @@
  {
   "id": "cranial-cervical-ganglion",
   "term": "Cranial cervical ganglion",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
  },
  {
   "id": "glossopharyngeal-n-cranial-nerve-ix",
-  "term": "Glossopharyngeal n. (cranial nerve IX)",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Glossopharyngeal n.",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
  },
  {
   "id": "vagus-n-cranial-nerve-x",
-  "term": "Vagus n. (cranial nerve X)",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Vagus n.",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
@@ -2179,7 +2193,7 @@
  {
   "id": "cranial-laryngeal-n",
   "term": "Cranial laryngeal n.",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
@@ -2187,23 +2201,23 @@
  {
   "id": "cervical-sympathetic-trunk",
   "term": "Cervical sympathetic trunk",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
  },
  {
   "id": "accessory-n-cranial-n-xi",
-  "term": "Accessory n. (cranial n. XI)",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Accessory n.",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"
  },
  {
   "id": "hypoglossal-n-cranial-n-xii",
-  "term": "Hypoglossal n. (cranial n. XII)",
-  "section": "Cranial nerves (and associated structures) – these are not listed in numerical order, but in the order they are described in the Guide",
+  "term": "Hypoglossal n.",
+  "section": "Cranial nerves (and associated structures)",
   "layer": "nv_deep",
   "parent": null,
   "view": "surface"

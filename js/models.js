@@ -235,9 +235,18 @@ function tongue(rec) {
   const ly = []; for (let i = 0; i <= 6; i++) { const t = lerp(0.8, 0.975, i / 6); ly.push(c.getPointAt(t).add(V(0, -T(t) * 0.45, 0))); }
   const lyssa = sweep(curveOf(ly), { n: 16, m: 8, size: t => { const r = 0.009 * (0.5 + 0.5 * Math.sin(Math.PI * (0.1 + 0.8 * t))); return [r, r]; }, round: true });
   const up = V(0, 1, 0.0), W_ = (p, n) => [{ pos: p, normal: n, world: true }];
+  // root, body and apex are the one tongue cut in three: the root lies caudal to the vallate papillae,
+  // the apex is the free tip rostral to the frenulum. Vertices are shared, so the seams do not show.
+  if (!body.attributes.normal) body.computeVertexNormals();
+  const xr = c.getPointAt(0.3).x, xa = c.getPointAt(0.72).x, flat = body.toNonIndexed(), FP = flat.attributes.position;
+  const seg = ['root', 'body', 'apex'].map(k => [k, {}]), pick = { root: [], body: [], apex: [] };
+  for (let i = 0; i < FP.count; i += 3) { const x = (FP.getX(i) + FP.getX(i + 1) + FP.getX(i + 2)) / 3; pick[x < xr ? 'root' : x < xa ? 'body' : 'apex'].push(i, i + 1, i + 2); }
+  for (const s of seg) { const g = new THREE.BufferGeometry(), ix = pick[s[0]];
+    for (const [name, at] of Object.entries(flat.attributes)) { const n = at.itemSize, arr = new Float32Array(ix.length * n); ix.forEach((v, j) => { for (let e = 0; e < n; e++) arr[j * n + e] = at.array[v * n + e]; }); g.setAttribute(name, new THREE.BufferAttribute(arr, n)); }
+    g.setIndex([...Array(ix.length).keys()]); s[1] = g; }
   return {
-    parts: [{ key: 'tongue', geometry: body, kind: 'tongue', world: true }, { key: 'filiform', geometry: pap, kind: 'tongue', opts: { color: 0xdc9c98 }, world: true, noCap: true }, { key: 'vallate', geometry: vallate, kind: 'tongue', opts: { color: 0xb96d6c }, world: true, noCap: true }, { key: 'frenulum', geometry: fren, kind: 'mucosa', world: true }, { key: 'lyssa', geometry: lyssa, kind: 'ligament', world: true }],
-    anchors: { tongue: W_(c.getPointAt(0.55), up), filiform: W_(top(0.62, -0.5).p, up), vallate: W_(top(0.27, -0.22).p.add(V(0, 0.007, 0)), up), frenulum: W_(under(0.6).add(V(0, -0.035, 0)), V(0, 0, 1)), lyssa: W_(ly[3], V(0, 0, 1)) },
+    parts: [...seg.map(([k, g]) => ({ key: 'tongue:' + k, termKey: k, geometry: g, kind: 'tongue', world: true })), { key: 'filiform', geometry: pap, kind: 'tongue', opts: { color: 0xdc9c98 }, world: true, noCap: true }, { key: 'vallate', geometry: vallate, kind: 'tongue', opts: { color: 0xb96d6c }, world: true, noCap: true }, { key: 'frenulum', geometry: fren, kind: 'mucosa', world: true }, { key: 'lyssa', geometry: lyssa, kind: 'ligament', world: true }],
+    anchors: { tongue: W_(c.getPointAt(0.55), up), root: W_(top(0.14, -0.35).p, up), body: W_(top(0.5, -0.45).p, up), apex: W_(top(0.88, -0.3).p, up), filiform: W_(top(0.62, -0.5).p, up), vallate: W_(top(0.27, -0.22).p.add(V(0, 0.007, 0)), up), frenulum: W_(under(0.6).add(V(0, -0.035, 0)), V(0, 0, 1)), lyssa: W_(ly[3], V(0, 0, 1)) },
   };
 }
 

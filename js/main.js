@@ -42,6 +42,7 @@ async function boot() {
   ]);
   if (!terms) { fatal('Could not load data/terms.json'); return; }
   app.terms = terms; for (const t of terms) app.byId.set(t.id, t);
+  $('#search').placeholder = 'Search ' + terms.length + ' terms';
   buildIndex(); buildLayers(); wire();
 
   labels = new Labels(stage, $('#labels'), $('#leaders'), {
@@ -184,7 +185,14 @@ function loadAnchors(raw) {
     const side = (r && r.side) || 'left';
     if (r && r.mesh) app.meshOf.set(t.id, r.mesh);
     if (MA.has(t.id)) for (const a of MA.get(t.id)) list.push({ ...a, side: Math.abs(a.pos.z) < 0.004 ? 'median' : a.pos.z > 0 ? 'right' : 'left', views });
-    if (r && Array.isArray(r.pos)) { const pos = V(r.pos); list.push({ pos, normal: r.normal ? V(r.normal).normalize() : radial(pos), hasNormal: !!r.normal, outline: r.outline && r.outline.a ? { a: +r.outline.a, b: +(r.outline.b || r.outline.a), axis: Array.isArray(r.outline.axis) ? V(r.outline.axis) : null } : null, ring: typeof r.ring === 'number' ? r.ring : null, best: VIEW_NAME[r.best] ? r.best : null, side, views, given: true }); if (views.has('calvaria')) app.hasCalvaria = true; }
+    if (r && Array.isArray(r.pos)) {
+      // outline: { a, b, axis, only?: one bone region, depth?, region?: a part of a bone rather than an opening }
+      const outl = o => o && o.a ? { a: +o.a, b: +(o.b || o.a), axis: Array.isArray(o.axis) ? V(o.axis) : null, only: o.only || null, depth: +o.depth || 0, region: !!o.region } : null;
+      const spot = (q, sd) => { const pos = V(q.pos); return { pos, normal: q.normal ? V(q.normal).normalize() : r.normal ? V(r.normal).normalize() : radial(pos), outline: outl(q.outline || r.outline), ring: typeof (q.ring ?? r.ring) === 'number' ? (q.ring ?? r.ring) : null, side: sd }; };
+      // also: more spots of the same term (a second foramen); mirror: the same spots on the right side
+      const main = spot(r, side), spots = (Array.isArray(r.also) ? r.also : []).map(q => spot(q, side)), FLIP = V(1, 1, -1);
+      if (r.mirror) for (const q of [main, ...spots.slice()]) spots.push({ ...q, pos: q.pos.clone().multiply(FLIP), normal: q.normal.clone().multiply(FLIP), outline: q.outline && { ...q.outline, axis: q.outline.axis && q.outline.axis.clone().multiply(FLIP) }, side: 'right' });
+      list.push({ ...main, hasNormal: !!r.normal, spots, best: VIEW_NAME[r.best] ? r.best : null, views, given: true }); if (views.has('calvaria')) app.hasCalvaria = true; }
     if (!list.length) { const ps = (stage.byTerm.get(t.id) || []).filter(p => p.anchor); if (ps.length) list.push({ pos: ps[0].anchor.pos.clone(), normal: ps[0].anchor.normal.clone(), side: 'left', views }); }
     if (list.length) app.anchors.set(t.id, list);
   }
@@ -214,8 +222,30 @@ function ownParts(id) {
 // The surface patch for an opening or fossa: the bone inside its own outline.
 function patchSpec(id, a) {
   if (!a || !(a.outline || a.ring)) return null;
-  const o = a.outline || { a: a.ring, b: a.ring, axis: null };
-  return { key: id, pos: a.pos, normal: a.normal, a: o.a, b: o.b, axis: o.axis, side: a.side };
+  const one = (q, i) => { const o = q.outline || { a: q.ring || a.ring, b: q.ring || a.ring, axis: null }; return { key: id + (i ? '#' + i : ''), pos: q.pos, normal: q.normal, a: o.a, b: o.b, axis: o.axis, only: o.only, depth: o.depth, region: o.region, side: q.side }; };
+  return [a, ...(a.spots || [])].map(one);
+}
+// Bone layer terms belong to the cranium or to the mandible, so their pins can follow the bone that is shown.
+const boneCache = new Map(), _cp = {}, _lp = new THREE.Vector3();
+function boneOf(id) {
+  if (boneCache.has(id)) return boneCache.get(id);
+  const t = app.byId.get(id); let r = null;
+  if (t && t.layer === 'bone') {
+    const own = [...ownParts(id)], a = (app.anchors.get(id) || [])[0];
+    if (own.length) r = own.some(p => p.name === 'mandible') ? 'mandible' : 'cranium';
+    else if (a) { let dm = Infinity, dc = Infinity;
+      for (const p of stage.parts) { if (p.tag !== 'skull') continue; const h = p.geometry.boundsTree.closestPointToPoint(_lp.copy(a.pos).applyMatrix4(p.inv), _cp); if (!h) continue; if (p.name === 'mandible') dm = Math.min(dm, h.distance); else dc = Math.min(dc, h.distance); }
+      r = dm < dc ? 'mandible' : 'cranium'; }
+  }
+  boneCache.set(id, r); return r;
+}
+const boneVisible = id => { const b = boneOf(id); return !b || stage.boneShown(b === 'mandible'); };
+function setBones(mode) {
+  stage.setBones(mode);
+  for (const b of $$('#seg-bones button')) b.setAttribute('aria-pressed', b.dataset.bones === mode);
+  if (app.selected && !boneVisible(app.selected)) select(null);
+  if (app.quiz) quizRebuild(true);
+  if (labels) labels.invalidate();
 }
 const regionParts = id => [...ownParts(id)];
 const mode = () => stage.floor ? 'calvaria' : stage.split === 'whole' ? 'surface' : 'bisected';
@@ -242,7 +272,7 @@ function candidates() {
   for (const t of app.terms) {
     const isSel = t.id === app.selected;
     if (!isSel) { if (app.density === 'none') continue; if (app.density === 'group' && t.section !== app.group) continue; }
-    if (!stage.layers[t.layer].visible) continue;
+    if (!stage.layers[t.layer].visible || !boneVisible(t.id)) continue;
     const a = anchorFor(t.id); if (!a || !viewOK(a, t, m)) continue;
     const key = t.term + '|' + a.pos.x.toFixed(3) + a.pos.y.toFixed(3);
     if (seen.has(key) && !isSel) continue; seen.add(key);
@@ -318,7 +348,12 @@ function buildLayers() {
     sl.addEventListener('input', () => { for (const k of keys) stage.setLayer(k, { opacity: sl.value / 100 }); syncLayers(true); });
     r.append(cb, lab, sl); host.append(r);
   };
-  for (const g of LAYER_ROWS) { row('head', g.head, g.keys, g.subs ? null : LAYER_SWATCH[g.keys[0]]); for (const [k, n] of g.subs || []) row('sub', n, [k], LAYER_SWATCH[k]); }
+  for (const g of LAYER_ROWS) { row('head', g.head, g.keys, g.subs ? null : LAYER_SWATCH[g.keys[0]]); for (const [k, n] of g.subs || []) row('sub', n, [k], LAYER_SWATCH[k]);
+    if (g.keys[0] === 'bone') {       // the mandible can be taken off the skull, or looked at on its own
+      const s = el('div', 'seg full bones'); s.id = 'seg-bones'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Bones shown');
+      for (const [k, n, tip] of [['both', 'Whole skull', 'Cranium and mandible'], ['cranium', 'Mandible off', 'The skull with the mandible removed'], ['mandible', 'Mandible only', 'The mandible on its own']]) { const b = el('button', '', n); b.type = 'button'; b.dataset.bones = k; b.title = tip; b.setAttribute('aria-pressed', k === 'both'); b.addEventListener('click', () => setBones(k)); s.append(b); }
+      host.append(s);
+    } }
 }
 function syncLayers(sliding) {
   for (const cb of $$('#layers input[type="checkbox"]')) {
@@ -398,6 +433,7 @@ function select(id, { fly = false, reveal = false } = {}) {
   app.group = t.section; setDensity(app.density);
   if (reveal) {
     if (!stage.layers[t.layer].visible) { stage.setLayer(t.layer, { visible: true }); syncLayers(); }
+    if (!boneVisible(id)) setBones('both');
     const list = app.anchors.get(id) || [];
     if (list.length && list[0].tag && !tagOn(list[0].tag)) setEyecut(list[0].tag === 'eye:cut');
     const a = anchorFor(id);
@@ -413,7 +449,7 @@ function select(id, { fly = false, reveal = false } = {}) {
   // openings and fossae: shade the bone inside their outline and draw its perimeter; plain point
   // terms with no outline fall back to the ring
   stage.setPatch('sel', usePatch ? ps : null);
-  stage.setMarker(usePatch ? { ticksOnly: true, pos: a.pos, normal: a.normal, r: Math.max(0.012, Math.min(ps.b, 0.05) * 0.9), side: a.side }
+  stage.setMarker(usePatch ? (a.outline && a.outline.region ? null : { ticksOnly: true, pos: a.pos, normal: a.normal, r: Math.max(0.012, Math.min(ps[0].b, 0.05) * 0.9), side: a.side })
     : a && !parts.length ? { pos: a.pos, normal: a.normal, r: a.ring || 0.02, side: a.side } : null);
   host.append(el('p', 't', t.term));
   const dl = el('dl'); const add = (k, v) => { dl.append(el('dt', '', k), el('dd', '', v)); };
@@ -474,7 +510,7 @@ function quizRebuild(keep) {
 }
 function quizPins() {
   const q = app.quiz, m = mode(), out = [];
-  for (const id of q.pool) { const t = app.byId.get(id); if (!stage.layers[t.layer].visible) continue; const a = anchorFor(id); if (!a || !viewOK(a, t, m)) continue; out.push({ id, n: q.num.get(id), state: q.state.get(id) || '', cur: q.cur === id }); }
+  for (const id of q.pool) { const t = app.byId.get(id); if (!stage.layers[t.layer].visible || !boneVisible(id)) continue; const a = anchorFor(id); if (!a || !viewOK(a, t, m)) continue; out.push({ id, n: q.num.get(id), state: q.state.get(id) || '', cur: q.cur === id }); }
   return out;
 }
 // Shade the structure the current pin sits on (or the disc of an opening), without naming it.
@@ -486,9 +522,10 @@ function quizHint() {
 function quizPick(id) { const q = app.quiz; if (!q) return; q.cur = id; q.result = q.state.has(id) ? { kind: q.state.get(id) === 'ok' ? 'ok' : 'no', typed: '' } : null; quizHint(); quizRender(true); labels.invalidate(); }
 function quizNext() {
   const q = app.quiz, left = q.pool.filter(id => !q.state.has(id)); if (!left.length) { q.cur = null; q.result = null; quizHint(); quizRender(); labels.invalidate(); return; }
-  const m = mode(), here = left.filter(id => { const a = anchorFor(id), t = app.byId.get(id); return a && viewOK(a, t, m) && stage.layers[t.layer].visible; });
+  const m = mode(), here = left.filter(id => { const a = anchorFor(id), t = app.byId.get(id); return a && viewOK(a, t, m) && stage.layers[t.layer].visible && boneVisible(id); });
   const pick = (here.length ? here : left).sort((a, b) => q.num.get(a) - q.num.get(b))[0];
   const t = app.byId.get(pick); if (!stage.layers[t.layer].visible) { stage.setLayer(t.layer, { visible: true }); syncLayers(); }
+  if (!boneVisible(pick)) { stage.setBones('both'); for (const b of $$('#seg-bones button')) b.setAttribute('aria-pressed', b.dataset.bones === 'both'); }
   const list = app.anchors.get(pick) || []; if (list.length && list[0].tag && !tagOn(list[0].tag)) setEyecut(list[0].tag === 'eye:cut');
   const a = anchorFor(pick); if (a && !viewOK(a, t, mode())) goView(a.best || (a.views.has('bisected') ? 'bisected' : a.views.has('calvaria') ? 'calvaria' : 'surface'));
   q.cur = pick; q.result = null; quizHint(); quizRender(true); flyTo(pick, true); labels.invalidate();
@@ -633,6 +670,7 @@ function view(name) {
 function applyParams() {
   if (Q.get('theme')) document.documentElement.dataset.theme = Q.get('theme');
   if (Q.get('layers')) setLayers(Q.get('layers').split(','));
+  if (Q.get('bones')) setBones(Q.get('bones'));
   if (Q.get('split')) setSplit(Q.get('split'), { instant: true, halves: Q.get('halves') || undefined });
   if (Q.get('split') === 'floor' && !Q.get('v')) { lastView = 'floor'; stage.preset('floor', 1); }
   if (Q.get('fh')) { $('#floor-h').value = Q.get('fh'); stage.setFloorHeight(Q.get('fh') / 100); }

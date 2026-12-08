@@ -2806,7 +2806,10 @@
 "filiform": "filiform-and-conical-papillae",
 "vallate": "vallate-papillae",
 "frenulum": "lingual-frenulum",
-"lyssa": "lyssa"
+"lyssa": "lyssa",
+"root": "root-of-the-tongue",
+"body": "body-of-the-tongue",
+"apex": "apex-of-the-tongue"
 },
 "apex": [
 1.0,
@@ -3147,8 +3150,8 @@
 "rimaGlottidis": "rima-glottidis",
 "cricothyroid": "cricothyroid-m",
 "cad": "cricoarytenoideus-dorsalis-m",
-"vocalis": "vocalis-m-know-as-a-concept-see-on-prose",
-"vocalLigament": "vocal-ligament-know-as-a-concept"
+"vocalis": null,
+"vocalLigament": null
 },
 "note": "model length 1 = rostral tip of epiglottis to caudal border of cricoid; +X rostral, +Y dorsal. Larynx is ventral to the atlas, caudal to the basihyoid; trachea continues from its caudal end."
 },
