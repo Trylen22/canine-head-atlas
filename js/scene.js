@@ -394,7 +394,15 @@ export class Stage {
   // Bone layer: the whole skull, the cranium with the mandible taken off, or the mandible on its own.
   // The hyoid and the nasal structures go with the cranium.
   boneShown(isMandible) { return this.bones === 'both' || (this.bones === 'mandible') === !!isMandible; }
-  setBones(mode) { this.bones = mode; for (const p of this.parts) if (p.layer === 'bone') p.hidden = !this.boneShown(p.name === 'mandible'); this.refresh(); }
+  setBones(mode) {
+    this.bones = mode; for (const p of this.parts) if (p.layer === 'bone') p.hidden = !this.boneShown(p.name === 'mandible');
+    // the preset views frame what is shown: the mandible alone is a much smaller subject than the skull
+    if (!this._whole) this._whole = { center: this.center.clone(), size: this.size && this.size.clone(), radius: this.radius };
+    const mand = mode === 'mandible' && this.parts.find(p => p.name === 'mandible');
+    if (mand) { const b = new THREE.Box3().copy(mand.geometry.boundingBox).applyMatrix4(mand.matrix); b.getCenter(this.center); this.center.z = 0; this.size = b.getSize(new THREE.Vector3()); this.radius = this.size.length() * 0.5 * 0.86; }
+    else { this.center.copy(this._whole.center); if (this._whole.size) this.size = this._whole.size.clone(); this.radius = this._whole.radius; }
+    this.refresh();
+  }
   setTagHidden(tag, hidden) { for (const p of this.parts) if (p.tag === tag) p.hidden = hidden; this.refresh(); }
 
   // ------------------------------------------------------------------ bisect

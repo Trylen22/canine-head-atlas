@@ -232,7 +232,8 @@ function boneOf(id) {
   const t = app.byId.get(id); let r = null;
   if (t && t.layer === 'bone') {
     const own = [...ownParts(id)], a = (app.anchors.get(id) || [])[0];
-    if (own.length) r = own.some(p => p.name === 'mandible') ? 'mandible' : 'cranium';
+    if (t.section === 'Hyoid bones') r = 'cranium';                        // the hyoid is shown with the cranium
+    else if (own.length) r = own.some(p => p.name === 'mandible') ? 'mandible' : 'cranium';
     else if (a) { let dm = Infinity, dc = Infinity;
       for (const p of stage.parts) { if (p.tag !== 'skull') continue; const h = p.geometry.boundsTree.closestPointToPoint(_lp.copy(a.pos).applyMatrix4(p.inv), _cp); if (!h) continue; if (p.name === 'mandible') dm = Math.min(dm, h.distance); else dc = Math.min(dc, h.distance); }
       r = dm < dc ? 'mandible' : 'cranium'; }
@@ -241,7 +242,9 @@ function boneOf(id) {
 }
 const boneVisible = id => { const b = boneOf(id); return !b || stage.boneShown(b === 'mandible'); };
 function setBones(mode) {
+  const reframe = (mode === 'mandible') !== (stage.bones === 'mandible');
   stage.setBones(mode);
+  if (reframe && !stage.floor) stage.preset(lastView === 'floor' ? 'reset' : lastView);
   for (const b of $$('#seg-bones button')) b.setAttribute('aria-pressed', b.dataset.bones === mode);
   if (app.selected && !boneVisible(app.selected)) select(null);
   if (app.quiz) quizRebuild(true);
