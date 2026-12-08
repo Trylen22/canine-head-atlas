@@ -74,7 +74,7 @@ async function loadSkull() {
   // does not serve .glb; any static host serves .json. Falls back to the raw .glb if the JSON is missing.
   let gltf;
   try {
-    const pack = await (await fetch('assets/skull.glb.json', { cache: 'no-cache' })).json()     // always check for a newer skull;
+    const pack = await (await fetch('assets/skull.glb.json?v=20261208b', { cache: 'no-cache' })).json()     // always check for a newer skull;
     const bin = Uint8Array.from(atob(pack.data), c => c.charCodeAt(0));
     gltf = await new GLTFLoader().parseAsync(bin.buffer, '');
   } catch (e) {
