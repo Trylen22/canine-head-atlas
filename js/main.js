@@ -337,6 +337,7 @@ const LAYER_ROWS = [
   { head: '2. Nerves & blood vessels', keys: ['nv_sup', 'nv_deep'], subs: [['nv_sup', 'a. Superficial'], ['nv_deep', 'b. Deep']] },
   { head: '3. Muscles & other structures', keys: ['ms_sup', 'ms_deep'], subs: [['ms_sup', 'a. Superficial'], ['ms_deep', 'b. Deep']] },
 ];
+const fillOf = sl => sl.style.setProperty('--p', ((sl.value - sl.min) / (sl.max - sl.min) * 100) + '%');   // how far the track is filled
 function buildLayers() {
   const host = $('#layers');
   const row = (cls, name, keys, swatch) => {
@@ -361,6 +362,7 @@ function syncLayers(sliding) {
     cb.checked = on === keys.length; cb.indeterminate = on > 0 && on < keys.length; cb.closest('.layer').classList.toggle('off', on === 0);
     const sl = cb.closest('.layer').querySelector('input[type="range"]');
     if (!sliding || keys.length === 1) sl.value = Math.round(Math.max(...keys.map(k => stage.layers[k].opacity)) * 100);
+    fillOf(sl);
   }
   for (const b of $$('#full-layers button')) b.setAttribute('aria-pressed', stage.layers[b.dataset.layer].visible);
   if (app.quiz) quizRebuild(true);

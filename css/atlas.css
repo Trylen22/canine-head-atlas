@@ -243,3 +243,70 @@ button { cursor: pointer; }
 .qfloat .answer, .qfloat .row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .qfloat .fb { margin-top: 6px; }
 .qfloat .btn { padding: 6px 10px; box-shadow: none; }
+
+/* ---------- panel polish ----------
+   The side panels as quiet cards: hairline borders, drawn checkboxes and sliders in place of the
+   browser's own, rows that answer the pointer, and short eased transitions. */
+.app { grid-template-columns: 320px minmax(0, 1fr) 304px; }
+.side-tools { --card: color-mix(in srgb, var(--panel) 45%, var(--panel-2)); gap: 12px; padding: 12px; padding-right: max(12px, env(safe-area-inset-right, 0px)); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.index { scrollbar-color: var(--line) transparent; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.card h2 { margin-bottom: 10px; font-size: 11.5px; letter-spacing: .1em; }
+
+/* layer rows */
+.layer { grid-template-columns: 20px minmax(0, 1fr) 68px; padding: 6px; margin-inline: -6px; border-radius: 6px; transition: background .15s ease; }
+.layer.head { padding-top: 6px; margin-top: 4px; }
+.layer.head:first-child { margin-top: 0; }
+.layer.sub { grid-template-columns: 20px minmax(0, 1fr) 68px; margin-left: 9px; padding-left: 12px; border-left: 1px solid var(--line); border-radius: 0 6px 6px 0; }
+.layer:hover { background: var(--panel-2); }
+.layer .lname { cursor: pointer; transition: color .15s ease; }
+.layer.off input[type="range"] { opacity: .35; }
+.layer input[type="range"] { transition: opacity .2s ease; }
+.seg.bones { margin: 4px 0 8px; }
+.check { cursor: pointer; }
+
+/* drawn checkbox: fills with the accent and the tick grows in */
+.layer input[type="checkbox"], .check input, .quiz .hintrow input {
+  -webkit-appearance: none; appearance: none; flex: none; width: 18px; height: 18px; margin: 0; display: inline-grid; place-content: center; cursor: pointer;
+  border: 1.5px solid var(--fg-3); border-radius: 5px; background: transparent;
+  transition: background .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.layer input[type="checkbox"]::after, .check input::after, .quiz .hintrow input::after {
+  content: ""; width: 9px; height: 5px; border-left: 2px solid var(--panel); border-bottom: 2px solid var(--panel);
+  transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform .18s cubic-bezier(.22, .75, .3, 1);
+}
+.layer input[type="checkbox"]:hover, .check input:hover, .quiz .hintrow input:hover { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.layer input[type="checkbox"]:checked, .check input:checked, .quiz .hintrow input:checked { background: var(--accent); border-color: var(--accent); }
+.layer input[type="checkbox"]:checked::after, .check input:checked::after, .quiz .hintrow input:checked::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
+.layer input[type="checkbox"]:indeterminate { border-color: var(--accent); background: var(--accent-soft); }
+.layer input[type="checkbox"]:indeterminate::after { width: 8px; height: 0; border-left: 0; border-bottom: 2px solid var(--accent); transform: none; }
+
+/* drawn slider: thin track filled up to the thumb (--p is set from the value in main.js) */
+.layer input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; height: 18px; }
+.layer input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--p, 100%), var(--line) var(--p, 100%)); }
+.layer input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--fg); border: 2px solid var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .12s ease; }
+.layer input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
+.layer input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); }
+.layer input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+.layer input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--fg); border: 2px solid var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+
+/* buttons and segmented controls */
+.btn, .seg button, .viewbar button { transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.btn.plain:hover { background: var(--panel-2); border-color: var(--fg-3); }
+.seg.full { background: var(--panel); }
+.seg.full button:not([aria-pressed="true"]):hover { background: var(--panel-2); }
+.quick .btn { border-radius: 999px; padding: 4px 11px; }
+
+/* terms index */
+.search input { border-radius: 8px; transition: border-color .15s ease, box-shadow .15s ease; }
+.search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.sec > button { position: sticky; top: 0; z-index: 1; align-items: center; padding: 8px 10px; background: var(--panel); border-radius: 6px; transition: background .15s ease; }
+.sec > button:hover { background: var(--panel-2); }
+.sec > button .n { min-width: 24px; padding: 1px 7px; border-radius: 999px; background: var(--panel-2); font-size: 11px; text-align: center; transition: background .15s ease; }
+.sec > button:hover .n { background: var(--line); }
+.sec ul { margin-left: 16px; padding: 2px 0 6px; border-left: 1px solid var(--line); }
+.sec:not(.closed) > ul { animation: sec-open .18s cubic-bezier(.22, .75, .3, 1); }
+@keyframes sec-open { from { opacity: 0; transform: translateY(-4px); } }
+.term { padding: 5px 10px 5px 12px; border-radius: 0 6px 6px 0; transition: background .12s ease, color .12s ease, box-shadow .12s ease; }
+.term.sel { box-shadow: inset 3px 0 0 var(--accent); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
