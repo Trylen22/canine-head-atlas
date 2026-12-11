@@ -36,18 +36,19 @@ export class Stage {
     this.camera.position.set(0.1, 0.25, -5);
     this.scene.add(this.camera);
     // Studio rig. The key is fixed above the bench (upper front-left of the dog) and is the only
-    // shadow caster; a weaker twin keeps the right side readable. A cool fill and a warm rim travel
+    // shadow caster; a weaker twin keeps the right side readable. A cool fill and a cool rim travel
     // with the camera so the specimen is never unlit and its outline lifts off the backdrop.
-    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.98;
+    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.91;
+    r.outputColorSpace = THREE.SRGBColorSpace;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.scene.add(new THREE.HemisphereLight(0xfff8ee, 0x8f8272, 0.5));
-    const key = this.key = new THREE.DirectionalLight(0xfff3e2, 2.75); this.keyDir = new THREE.Vector3(0.42, 1, -0.62).normalize();
-    key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.014; key.shadow.radius = 5;
+    this.scene.add(new THREE.HemisphereLight(0xf5f7ff, 0xc99878, 0.31));
+    const key = this.key = new THREE.DirectionalLight(0xfff1dc, 3.15); this.keyDir = new THREE.Vector3(0.72, 1, -0.48).normalize();
+    key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.005; key.shadow.radius = 5;
     const sc = key.shadow.camera; sc.left = -2.3; sc.right = 2.0; sc.top = 1.5; sc.bottom = -1.5; sc.near = 1; sc.far = 12; sc.updateProjectionMatrix();
-    const key2 = this.key2 = new THREE.DirectionalLight(0xfff3e2, 1.15);
+    const key2 = this.key2 = new THREE.DirectionalLight(0xfff3e2, 0.92);
     this.scene.add(key, key.target, key2, key2.target);
-    const fill = new THREE.DirectionalLight(0xe6edff, 1.35); fill.position.set(0.8, 0.2, 2);   // strong enough that the ventral and medial views are never murky
-    const rim = new THREE.DirectionalLight(0xffdcb8, 1.5); rim.position.set(-1.4, 2.4, -7);
+    const fill = new THREE.DirectionalLight(0xe0edff, 0.86); fill.position.set(0.8, 0.2, 2);   // strong enough that the ventral and medial views are never murky
+    const rim = new THREE.DirectionalLight(0xd1eaff, 2.3); rim.position.set(-2.7, 1.7, -6.8);
     for (const l of [fill, rim]) { this.camera.add(l); this.camera.add(l.target); l.target.position.set(0, 0, -4); }
     this._aimKey();
 
@@ -99,15 +100,18 @@ export class Stage {
 
   _aimKey() {
     const c = this.center || new THREE.Vector3(0.14, 0, 0);
+    this.key.shadow.autoUpdate = false;
+    this.key.shadow.needsUpdate = true;
     this.key.position.copy(c).addScaledVector(this.keyDir, 6); this.key.target.position.copy(c);
     this.key2.position.copy(c).add(new THREE.Vector3(this.keyDir.x, this.keyDir.y * 0.8, -this.keyDir.z).multiplyScalar(6)); this.key2.target.position.copy(c);
     this.dirty = true;
   }
   // step the shadow map down (2048 -> 1024 -> 512 -> off) if frames run slow
   _shadowStep() {
+    this.key.shadow.needsUpdate = true;
     const sh = this.key.shadow, n = sh.mapSize.x;
     if (n > 512) { sh.mapSize.set(n / 2, n / 2); if (sh.map) { sh.map.dispose(); sh.map = null; } }
-    else { this.key.castShadow = false; if (this.shadow) this.shadow.visible = false; this.noShadow = true; }
+    else { this.key.castShadow = false; this.noShadow = true; }
     this.dirty = true;
   }
   resize() {
@@ -146,7 +150,7 @@ export class Stage {
     else {
       part.meshes.W = mk(mat, this.gW);
       for (const h of ['L', 'R']) {
-        const mc = mat.clone(); mc.userData = mat.userData; mc.onBeforeCompile = mat.onBeforeCompile; mc.clippingPlanes = [h === 'L' ? this.planeL : this.planeR]; mc.clipShadows = true;
+        const mc = mat.clone(); mc.defines = { ...mat.defines }; mc.userData = mat.userData; mc.onBeforeCompile = mat.onBeforeCompile; mc.clippingPlanes = [h === 'L' ? this.planeL : this.planeR]; mc.clipShadows = true;
         part.mats.push(mc); part.meshes[h] = mk(mc, h === 'L' ? this.gL : this.gR);
         if (!spec.noCap) {
           const cap = this._capGroup(layer, spec.capKind || spec.kind, h);
@@ -161,7 +165,7 @@ export class Stage {
       for (const st of ['back', 'front']) { const sm = mk(this.stencil.F[st], cap.group, true); sm.renderOrder = cap.order; part.stencilsF.push(sm); }
     }
     if (spec.tag === 'skull') {
-      const lm = mat.clone(); lm.userData = mat.userData; lm.onBeforeCompile = mat.onBeforeCompile; lm.clippingPlanes = [this.lidPlane]; lm.transparent = true;
+      const lm = mat.clone(); lm.defines = { ...mat.defines }; lm.userData = mat.userData; lm.onBeforeCompile = mat.onBeforeCompile; lm.clippingPlanes = [this.lidPlane]; lm.transparent = true;
       part.lidMat = lm; part.lid = mk(lm, this.gLid); part.lid.castShadow = false; part.lid.visible = false;
     }
     this.parts.push(part);
@@ -207,14 +211,15 @@ export class Stage {
     const L = this.layers[p.layer], vis = this._visible(p), split = this.splitT > 0, floorOn = this.floor || this.floorT > 0;
     const op = L.opacity * p.baseOpacity;
     const sel = this.selParts.has(p), hov = this.hovParts.has(p), dim = !sel && this.selParts.size > 0;
+    p.mats[0].userData.glow.value = sel ? .7 : hov ? .45 : 0;
     for (const m of p.mats) {
       m.opacity = op; m.transparent = op < 0.999; m.depthWrite = p.baseOpacity > 0.6;
       const base = m.userData.baseColor || m.color;
       m.emissiveIntensity = 1;
-      if (sel) { m.color.copy(base).lerp(FILL, 0.85); m.emissive.copy(FILL).multiplyScalar(0.1 + 0.2 * this.pulse); }
+      if (sel) { m.color.copy(base).lerp(FILL, 0.67); m.emissive.copy(FILL).multiplyScalar(0.1 + 0.2 * this.pulse); }
       else if (dim) { const l = base.r * 0.3 + base.g * 0.59 + base.b * 0.11; m.color.copy(base).lerp(_grey.setRGB(l, l, l), 0.25).multiplyScalar(0.55); m.emissive.copy(m.userData.baseEmissive).multiplyScalar(0.55); if (hov) m.emissive.lerp(AMBER, 0.2); }
       else if (this.hintParts.has(p)) { m.color.copy(base).lerp(HINT, 0.3); m.emissive.copy(HINT).multiplyScalar(0.07); }
-      else { m.color.copy(base); m.emissive.copy(m.userData.baseEmissive); if (hov) m.emissive.lerp(AMBER, 0.24); }
+      else { m.color.copy(base); m.emissive.copy(m.userData.baseEmissive); if (hov) m.emissive.lerp(AMBER, 0.13); }
     }
     // the unsplit mesh is the one the floor plane cuts
     const m0 = p.mats[0], want = floorOn ? this.floorPlanes : null;
@@ -226,6 +231,7 @@ export class Stage {
     if (p.lid) { const k = 1 - ease(this.floorT); p.lid.visible = vis && floorOn && k > 0.004; p.lidMat.opacity = L.opacity * k; p.lidMat.depthWrite = k > 0.6; p.lidMat.color.copy(m0.color); p.lidMat.emissive.copy(m0.emissive); }
   }
   refresh() {
+    this.key.shadow.needsUpdate = true;
     for (const p of this.parts) this._applyPart(p);
     const floorOn = this.floor || this.floorT > 0, dim = this.selParts.size > 0;
     for (const c of this.caps.values()) {
@@ -237,7 +243,7 @@ export class Stage {
     for (const o of [...this.patches.sel, ...this.patches.aux]) { const want = floorOn ? this.floorPlanes : this.splitT > 0 ? (o.userData.right ? this.clipR : this.clipL) : null;
       if ((o.material.clippingPlanes || null) !== want) { o.material.clippingPlanes = want; o.material.needsUpdate = true; } }
     if (this.underlay) this.underlay.visible = floorOn && this.splitT === 0;
-    if (this.shadow) this.shadow.visible = !this.noShadow && !floorOn && !(this.splitT > 0 && this.pose === 'tray');
+    if (this.shadow) this.shadow.visible = !floorOn && !this.splitT && this.layers.bone.visible && this.bones === 'both';
     this.gL.visible = this.halves !== 'right' || this.splitT === 0;
     this.gR.visible = this.halves !== 'left' || this.splitT === 0;
     this.dirty = this.moved = true;
@@ -250,9 +256,9 @@ export class Stage {
     // inverted hull: the same mesh pushed out along its normals, back faces only, in flat amber
     for (const p of this.selParts) {
       if (p.baseOpacity < 0.5) continue;
-      const sc = Math.cbrt(Math.abs(p.matrix.determinant())) || 1, th = 0.006 / sc;
+      const sc = Math.cbrt(Math.abs(p.matrix.determinant())) || 1, th = 0.004 / sc;
       for (const src of Object.values(p.meshes)) {
-        const m = new THREE.MeshBasicMaterial({ color: 0xff8f1f, side: THREE.BackSide, toneMapped: false });
+        const m = new THREE.MeshBasicMaterial({ color: 0xffb453, side: THREE.BackSide, toneMapped: false });
         m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normalize( normal ) * ${th.toFixed(6)};`); };
         m.customProgramCacheKey = () => 'hull' + th.toFixed(6);
         const o = new THREE.Mesh(p.geometry, m); o.matrixAutoUpdate = false; o.matrix.copy(p.matrix); o.userData.src = src; src.parent.add(o); this.outlines.push(o);
@@ -375,6 +381,7 @@ export class Stage {
   }
   // ------------------------------------------------------------------ floor (calvaria removed)
   _setFloorPlane() {
+    this.key.shadow.needsUpdate = true;
     const p = _v3.copy(this.floorP0); p.y += this.floorOff;
     this.floorPlane.setFromNormalAndCoplanarPoint(this.floorN, p);
     const lift = 0.55 * ease(this.floorT);
@@ -443,6 +450,7 @@ export class Stage {
     const side = this.width > 700 ? 0.66 : 0.8;
     if (hw === L) { hw += 0.1; c.x += 0.1; }
     if (name === 'floor') { c.x -= 0.12; c.y -= 0.1; }                      // room for the nose in front of the skull                   // leave the margins to the label columns
+    if (name === 'reset' && this.bones !== 'mandible' && !split) { hw *= 1.13; c.x -= .08; }
     const fit = Math.max(hh / tan / 0.8, hw / (tan * this.camera.aspect * side));
     const D = { left: [0.02, 0.12, -1], right: [-0.02, 0.12, 1], dorsal: [-0.015, 1, 0], ventral: [-0.015, -1, 0], rostral: [1, 0.1, 0.0], caudal: [-1, 0.1, 0.0], medial: [0.02, 0.08, 1], reset: [0.45, 0.3, -1], floor: [-0.36, 0.93, 0] }[name] || [0, 0, -1];
     const d = new THREE.Vector3(...D).normalize();
@@ -481,8 +489,9 @@ export class Stage {
     // breathing highlight: 1.5 s cycle, redrawn without re-laying labels or re-rendering shadows
     let pulseOnly = false;
     if (this.selParts.size || this.marker) {
-      const ph = this.instant ? 0.35 : (now % 1500) / 1500;
-      this.pulse = this.instant ? 1 : 0.5 + 0.5 * Math.sin(ph * Math.PI * 2);
+      const still = this.instant || reduceMotion();
+      const ph = still ? 0.35 : (now % 1500) / 1500;
+      this.pulse = still ? 1 : 0.5 + 0.5 * Math.sin(ph * Math.PI * 2);
       for (const p of this.selParts) for (const m of p.mats) m.emissive.copy(FILL).multiplyScalar(0.1 + 0.2 * this.pulse);
       if (this.marker) {
         const mk = this.marker, pr = mk.userData.pulse; pr.scale.setScalar(1 + 0.25 * ph); pr.material.opacity = 0.85 * (1 - ph);
@@ -491,7 +500,7 @@ export class Stage {
         const axial = Math.abs(wn.dot(to)) > 0.82;                                   // within about 35 degrees of the hole's axis
         if (mk.userData.axial !== axial) { mk.userData.axial = axial; for (const c of mk.userData.cones) c.visible = !axial && !mk.userData.only; for (const t of mk.userData.ticks) t.visible = axial; this.dirty = true; }
       }
-      if (!this.dirty && !this.instant) { pulseOnly = true; this.dirty = true; }
+      if (!this.dirty && !still && now - (this._lastPulse || 0) >= 32) { this._lastPulse = now; pulseOnly = true; this.dirty = true; }
     }
     const tw = this._tween;
     if (tw) {
@@ -510,11 +519,11 @@ export class Stage {
     this.controls.update();
     if (!this.dirty) { this._lastT = 0; return; }
     if (tw || fa || a) pulseOnly = false;
-    if (this._lastT && !this.instant) { const dt = now - this._lastT; if (dt < 250) { this._slow = (this._slow || 0) * 0.9 + (dt > 26 ? 1 : 0); if (this._slow > 7 && !this.noShadow) { this._slow = 0; this._shadowStep(); } } }
+    if (this._lastT && !this.instant && !pulseOnly) { const dt = now - this._lastT; if (dt < 250) { this._slow = (this._slow || 0) * 0.9 + (dt > 26 ? 1 : 0); if (this._slow > 7 && !this.noShadow) { this._slow = 0; this._shadowStep(); } } }
     this._lastT = now;
     this.dirty = false;
     this.scene.updateMatrixWorld();
-    this.key.shadow.autoUpdate = false; this.key.shadow.needsUpdate = !pulseOnly || this.moved;
+
     this.renderer.render(this.scene, this.camera);
     if (pulseOnly && !this.moved) return;
     const moved = this.moved; this.moved = false;
@@ -584,11 +593,23 @@ export class Stage {
     return out;
   }
 
-  // Shadow catcher: an unseen bench under the head that only shows the key light's cast shadow.
+  // Feathered contact pool beneath the specimen. The key still casts real shadows between parts.
   addShadow() {
     const sz = this.size || new THREE.Vector3(2.1, 1.1, 1.25);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.26, transparent: true, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; m.position.set(this.center.x, this.center.y - sz.y / 2 - 0.1, 0); m.receiveShadow = true; m.renderOrder = -1;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    const fade = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    fade.addColorStop(0, 'rgba(0,0,0,.34)');
+    fade.addColorStop(.55, 'rgba(0,0,0,.16)');
+    fade.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 0, 128, 128);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(sz.x * 1.25, sz.z * 1.3),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(this.center.x, this.center.y - sz.y / 2 - .1, 0);
+    m.renderOrder = -1;
     this.scene.add(m); this.shadow = m; this._aimKey();
     // Floor view: a dark backing under the skull base, seen only from above, so the foramina that
     // pass right through read as dark openings instead of showing the bright backdrop.
@@ -600,9 +621,8 @@ export class Stage {
   _useAO(p) { const src = (this.floor || this.floorT > 0) ? p.aoOpen : p.aoWhole; if (!src) return; const c = p.geometry.attributes.color; c.array.set(src); c.needsUpdate = true; }
 
   // ------------------------------------------------------------------ bone finish
-  // Smooth normals across the seams between bone regions, then bake soft ambient occlusion into
-  // vertex colours a slice at a time so the page stays responsive.
-  finishBone() {
+  // Smooth normals across the seams between bone regions, then apply the two vertex light fields from bake.js.
+  finishBone(lighting) {
     const bones = this.parts.filter(p => p.kind === 'bone' && p.tag === 'skull');
     const acc = new Map(), key = (x, y, z) => Math.round(x * 2e4) + '_' + Math.round(y * 2e4) + '_' + Math.round(z * 2e4);
     for (const p of bones) { const P = p.geometry.attributes.position, N = p.geometry.attributes.normal;
@@ -612,39 +632,21 @@ export class Stage {
       N.needsUpdate = true; }
     this.dirty = true;
 
-    const dirs = []; { let sd = 3; const rnd = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
-      for (let i = 0; i < 14; i++) { const u = rnd(), v = rnd() * 6.2832, r = Math.sqrt(u); dirs.push([r * Math.cos(v), r * Math.sin(v), Math.sqrt(1 - u)]); } }
-    // Two bakes from the same rays: the closed skull, and the skull with the calvaria off (hits above
-    // the Floor cut are ignored), so the cranial floor is not left in the dark when the vault is opened.
-    const MAXD = 0.2, FAR = 1.4, ray = new THREE.Ray(), n = new THREE.Vector3(), t = new THREE.Vector3(), b = new THREE.Vector3(), pos = new THREE.Vector3();
-    const cut = this.floorPlane.clone();
-    const shade = (near, enclosed, out, i) => {
-      const k = Math.pow(Math.max(0, 1 - 0.97 * near), 1.7) * (1 - 0.62 * enclosed * enclosed);
-      out[i * 3] = 0.17 + 0.83 * k; out[i * 3 + 1] = 0.11 + 0.89 * k; out[i * 3 + 2] = 0.075 + 0.925 * k;          // deep places go warm and dark
-    };
-    const jobs = bones.map(p => ({ p, i: 0, whole: new Float32Array(p.geometry.attributes.position.count * 3), open: new Float32Array(p.geometry.attributes.position.count * 3) }));
-    const step = () => {
-      const t0 = performance.now();
-      while (jobs.length && performance.now() - t0 < 12) {
-        const j = jobs[0], P = j.p.geometry.attributes.position, N = j.p.geometry.attributes.normal;
-        const end = Math.min(P.count, j.i + 300);
-        for (; j.i < end; j.i++) {
-          pos.fromBufferAttribute(P, j.i); n.fromBufferAttribute(N, j.i);
-          t.set(n.y, -n.x, 0); if (t.lengthSq() < 1e-4) t.set(0, n.z, -n.y); t.normalize(); b.crossVectors(n, t);
-          let occ = 0, enc = 0, occO = 0, encO = 0;
-          for (const d of dirs) {
-            ray.direction.set(0, 0, 0).addScaledVector(t, d[0]).addScaledVector(b, d[1]).addScaledVector(n, d[2]).normalize();
-            ray.origin.copy(pos).addScaledVector(n, 0.004);
-            let near = FAR, above = false;
-            for (const q of bones) { if (!ray.intersectsSphere(q.sphere)) continue; const h = q.geometry.boundsTree.raycastFirst(ray, THREE.DoubleSide); if (h) { const dd = h.point.distanceTo(ray.origin); if (dd < near) { near = dd; above = cut.distanceToPoint(h.point) < 0; } } }
-            if (near < FAR) { enc++; if (near < MAXD) occ += 1 - near / MAXD; if (!above) { encO++; if (near < MAXD) occO += 1 - near / MAXD; } }
-          }
-          shade(occ / dirs.length, enc / dirs.length, j.whole, j.i); shade(occO / dirs.length, encO / dirs.length, j.open, j.i);
+    if (lighting?.length !== bones.reduce((sum, p) => sum + 2 * p.geometry.attributes.position.count, 0)) return;
+    let offset = 0;
+    for (const p of bones) {
+      const count = p.geometry.attributes.position.count;
+      p.aoWhole = new Float32Array(count * 3);
+      p.aoOpen = new Float32Array(count * 3);
+      for (let i = 0; i < count * 3; i += 3) {
+        for (const colors of [p.aoWhole, p.aoOpen]) {
+          const k = lighting[offset++] / 255;
+          colors[i] = .105 + .895 * k;
+          colors[i + 1] = .069 + .931 * k;
+          colors[i + 2] = .048 + .952 * k;
         }
-        if (j.i >= P.count) { j.p.aoWhole = j.whole; j.p.aoOpen = j.open; this._useAO(j.p); jobs.shift(); this.dirty = true; }
       }
-      if (jobs.length) setTimeout(step, 0);
-    };
-    setTimeout(step, 30);
+      this._useAO(p);
+    }
   }
 }

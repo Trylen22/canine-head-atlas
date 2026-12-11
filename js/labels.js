@@ -21,6 +21,7 @@ export class Labels {
     this.stage = stage; this.host = host; this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.app = app;
     this.st = new Map(); this.pins = new Map(); this.size = new Map(); this.occ = new Map(); this.frame = 0; this.hot = null;
     this.global = 1; this.globalT = 1; this.lastMove = 0;
+    document.fonts.ready.then(() => { this.size.clear(); this.invalidate(); });
     stage.onFrame(moved => this.update(moved));
   }
   state(term) {
@@ -150,7 +151,7 @@ export class Labels {
       if (Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) < 0.3) { s.x = s.tx; s.y = s.ty; } else busy = true;
       const e = s.e, op = s.a * this.global;
       e.style.opacity = op.toFixed(3); e.style.pointerEvents = op > 0.5 ? 'auto' : 'none';
-      e.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`;
+      e.style.transform = `translate(${Math.round(s.x)}px,${Math.round(s.y)}px)`;
       const cls = 'lbl' + (s.side === 'r' ? ' r' : '') + (s.id === sel ? ' sel' : '') + (s.id === this.hot ? ' hot' : '');
       if (e.className !== cls) e.className = cls;
     }
@@ -171,6 +172,8 @@ export class Labels {
       const k = s.side === 'l' ? 1 : -1, ex = s.side === 'l' ? s.x + s.w + 3 : s.x - 3, ey = s.y + Math.min(s.h / 2, 11);
       g.globalAlpha = op * (hi ? 0.95 : 0.55);
       g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + 12 * k, ey); g.lineTo(s.px, s.py);
+      g.strokeStyle = panel; g.lineWidth = hi ? 4 : 3; g.lineJoin = 'round'; g.stroke();
+      g.globalAlpha = op * (hi ? 1 : .76);
       g.strokeStyle = hi ? accent : fg; g.lineWidth = hi ? 1.6 : 1; g.lineJoin = 'round'; g.stroke();
       g.globalAlpha = op;
       g.beginPath(); g.arc(s.px, s.py, hi ? 3.4 : 2.5, 0, 7); g.fillStyle = hi ? accent : fg; g.fill(); g.lineWidth = 1.5; g.strokeStyle = panel; g.stroke();

@@ -348,3 +348,9 @@ button { cursor: pointer; }
 .term.sel { background: var(--s3); color: var(--fg); font-weight: 550; }
 @media (max-width: 1100px) { .side { border-top-color: var(--rule); border-radius: 20px 20px 0 0; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+:root[data-theme="dark"] .backdrop {
+  background: radial-gradient(ellipse at 50% 46%, #29323a, #11161b 55%, #07090b 90%);
+}
+.lbl { background: color-mix(in srgb, var(--panel) 93%, transparent); }
+.lbl.hot, .lbl.sel { box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 32%, transparent); }

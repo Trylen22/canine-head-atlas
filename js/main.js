@@ -62,7 +62,7 @@ async function boot() {
   markPlaced();
   stage.setTagHidden('eye:cut', true);
   if (!Q.get('layers')) setLayers(['bone', 'nv_sup', 'ms_sup']);
-  stage.finishBone(); stage.addShadow();
+  stage.addShadow();
   $('#status').hidden = true;
   applyParams();
   labels.invalidate();
@@ -72,14 +72,20 @@ async function boot() {
 async function loadSkull() {
   // The skull ships as base64 inside JSON (assets/skull.glb.json) because the claude.ai artifact host
   // does not serve .glb; any static host serves .json. Falls back to the raw .glb if the JSON is missing.
-  let gltf;
+  let gltf, bin;
+  const cavity = fetch('assets/cavity.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   try {
     const pack = await (await fetch('assets/skull.glb.json?v=20261208b', { cache: 'no-cache' })).json()     // always check for a newer skull;
-    const bin = Uint8Array.from(atob(pack.data), c => c.charCodeAt(0));
+    bin = Uint8Array.from(atob(pack.data), c => c.charCodeAt(0));
     gltf = await new GLTFLoader().parseAsync(bin.buffer, '');
   } catch (e) {
-    gltf = await new GLTFLoader().loadAsync('assets/skull.glb');
+    bin = new Uint8Array(await (await fetch('assets/skull.glb', { cache: 'no-cache' })).arrayBuffer());
+    gltf = await new GLTFLoader().parseAsync(bin.buffer, '');
   }
+  // Only use baked lighting for the exact mesh and vertex order that produced it.
+  let hash = 2166136261;
+  for (let i = 0; i < bin.length; i++) hash = Math.imul(hash ^ bin[i], 16777619);
+  const lighting = (hash >>> 0) === 3665746143 ? new Uint8Array(await cavity) : null;
   gltf.scene.updateMatrixWorld(true);
   const box = new THREE.Box3();
   gltf.scene.traverse(o => {
@@ -95,6 +101,7 @@ async function loadSkull() {
     stage.addPart({ geometry: g, kind: 'bone', layer: 'bone', termId, name: m ? 'bone:' + m[1] : name, tag: 'skull' });
   });
   if (!box.isEmpty()) { box.getCenter(stage.center); stage.center.z = 0; stage.size = box.getSize(new THREE.Vector3()); stage.radius = stage.size.length() * 0.5 * 0.86; }
+  stage.finishBone(lighting);
   stage.preset(Q.get('v') || 'reset', 1);
 }
 
