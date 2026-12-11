@@ -4,6 +4,8 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
 <link rel="stylesheet" href="css/atlas.css">
+<link rel="stylesheet" href="css/title.css">
+<link rel="icon" href="data:,">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -12,7 +14,44 @@
 } }
 </script>
 
-<div class="app" id="app" data-sheet="">
+<section id="title-screen" aria-labelledby="title-heading">
+  <header class="mast">
+    <svg viewBox="0 0 48 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 39 10 25 7 14 16 5 28 6 33 14 45 18 42 25 31 27 28 33 31 39M18 10l5 4-6 14-5-4-1-8M29 15h1M42 18l-1 3 3-1"/>
+    </svg>
+    Veterinary anatomy
+  </header>
+  <div class="specimen" aria-hidden="true">
+    <div class="dial"></div>
+    <div id="turntable"></div>
+    <div class="caption">Labrador retriever</div>
+  </div>
+  <div class="title-copy">
+    <h1 id="title-heading">Canine <br>Head <em>Atlas</em></h1>
+    <p>F&amp;F 2 <span>◆</span> Practical Exam 2</p>
+    <nav id="start-menu" aria-label="Start menu">
+      <button data-mode="explore" class="active">Explore</button>
+      <button data-mode="quiz">Quiz</button>
+      <button data-mode="credits">Credits</button>
+    </nav>
+    <div id="loading" role="status">
+      <span id="load-text">Loading skull</span>
+      <progress id="load-bar" aria-label="Loading skull" max="100" value="0"></progress>
+    </div>
+    <button id="start" hidden><span>↵</span> Press Start</button>
+  </div>
+  <dialog id="credits" aria-labelledby="credits-heading">
+    <h2 id="credits-heading">Credits</h2>
+    <p><strong>Skull and mandible</strong> · “Dog Skull,” NIH 3D Print Exchange 3DPX-000282, public domain. The CT mesh was simplified, separated and scaled to Labrador proportions.</p>
+    <p><strong>Bone regions</strong> · Labels fitted from Cornell specimen CUHL 9. Hooker WC et al. (2025), “Explodable 3D Dog Skull for Veterinary Education,” <i>MorphoMuseuM</i> 11(4), M3#1858/1859. Educational use. No Cornell geometry is included.</p>
+    <p><strong>Soft tissue</strong> · Schematic models based on Evans &amp; de Lahunta, <i>Guide to the Dissection of the Dog</i>, and Hermanson, de Lahunta &amp; Evans, <i>Miller and Evans’ Anatomy of the Dog</i>.</p>
+    <p><strong>Rendering</strong> · three.js and three-mesh-bvh (MIT) via jsDelivr.</p>
+    <p>Check the models against your course materials and cadaver.</p>
+    <form method="dialog"><button autofocus>Back to menu</button></form>
+  </dialog>
+</section>
+
+<div inert class="app" id="app" data-sheet="">
   <!-- Terms index -->
   <aside class="side side-terms" id="panel-terms" aria-label="Terms index">
     <header class="brand">
@@ -56,6 +95,7 @@
         <button data-layer="ms_deep" aria-pressed="true" title="3b. Muscles &amp; other structures, deep">3b</button>
       </div>
       <span class="spacer"></span>
+      <button class="btn" id="btn-title">Title screen</button>
       <button class="btn" id="btn-quiz" aria-pressed="false">Quiz</button>
       <button class="btn icon" id="btn-full" aria-pressed="false" title="Fullscreen (F)" aria-label="Fullscreen">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -123,4 +163,4 @@
 </div>
 
 <div class="fatal" id="fatal" hidden></div>
-<script type="module" src="js/main.js?v=20261208b"></script>
+<script type="module" src="js/main.js?v=20261211a"></script>

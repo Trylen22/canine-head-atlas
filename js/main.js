@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Stage, LAYERS } from './scene.js';
+import { titleMenu } from './title.js';
 import { Labels } from './labels.js';
 import { kindOf, LAYER_SWATCH } from './materials.js';
 import { V, buildTube, buildMuscle, buildSheet, buildBlob } from './builders.js';
@@ -35,6 +36,12 @@ let stage, labels;
 // ============================================================================ boot
 async function boot() {
   stage = new Stage($('#gl'));
+  const direct = ['instant', 'v', 'split', 'layers', 'bones', 'density', 'sel', 'quiz', 'sheet', 'full', 'q', 'only', 'dbg', 'cam', 'eyecut'].some(k => Q.has(k));
+  const title = titleMenu(stage, direct, mode => {
+    if (mode === 'quiz' && !app.quiz) quizStart();
+    if (mode === 'explore' && app.quiz) quizStop();
+    labels.invalidate();
+  });
   window.__atlas = { app, stage };
   if (Q.get('instant')) stage.instant = true;
   const [terms, anchorsRaw, structsRaw] = await Promise.all([
@@ -50,7 +57,8 @@ async function boot() {
     onHover: id => { if (app.quiz) return; const a = id && anchorFor(id), ps = id && id !== app.selected ? patchSpec(id, a) : null, region = id ? regionParts(id) : []; stage.setHover(region); stage.setPatch('aux', ps && !region.length ? ps : null, 'hover'); }, get selected() { return app.selected; },
   });
 
-  try { await loadSkull(); } catch (e) { fatal('Could not load assets/skull.glb: ' + e.message); }
+  title.progress(5);
+  try { await loadSkull(title.progress); } catch (e) { fatal('Could not load assets/skull.glb: ' + e.message); }
   const structs = Array.isArray(structsRaw) ? structsRaw : (structsRaw && structsRaw.structures) || [];
   let bad = 0;
   // membranes and skin go last so they can be laid over everything beneath them
@@ -64,18 +72,31 @@ async function boot() {
   if (!Q.get('layers')) setLayers(['bone', 'nv_sup', 'ms_sup']);
   stage.addShadow();
   $('#status').hidden = true;
+  title.finish();
   applyParams();
   labels.invalidate();
 }
 
 // ============================================================================ skull
-async function loadSkull() {
+async function loadSkull(progress) {
   // The skull ships as base64 inside JSON (assets/skull.glb.json) because the claude.ai artifact host
   // does not serve .glb; any static host serves .json. Falls back to the raw .glb if the JSON is missing.
   let gltf, bin;
   const cavity = fetch('assets/cavity.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   try {
-    const pack = await (await fetch('assets/skull.glb.json?v=20261208b', { cache: 'no-cache' })).json()     // always check for a newer skull;
+    const response = await fetch('assets/skull.glb.json?v=20261208b', { cache: 'no-cache' });
+    if (!response.ok) throw new Error(response.statusText);
+    const total = Number(response.headers.get('Content-Length'));
+    let received = 0;
+    const stream = window.TransformStream && response.body?.pipeThrough(new TransformStream({
+      transform(chunk, controller) {
+        received += chunk.length;
+        progress(5 + 65 * (total ? Math.min(1, received / total) : received / (received + 1000000)));
+        controller.enqueue(chunk);
+      },
+    }));
+    const pack = await (stream ? new Response(stream) : response).json();
+    progress(72);
     bin = Uint8Array.from(atob(pack.data), c => c.charCodeAt(0));
     gltf = await new GLTFLoader().parseAsync(bin.buffer, '');
   } catch (e) {
@@ -86,6 +107,8 @@ async function loadSkull() {
   let hash = 2166136261;
   for (let i = 0; i < bin.length; i++) hash = Math.imul(hash ^ bin[i], 16777619);
   const lighting = (hash >>> 0) === 3665746143 ? new Uint8Array(await cavity) : null;
+  progress(85);
+  await new Promise(resolve => requestAnimationFrame(resolve));
   gltf.scene.updateMatrixWorld(true);
   const box = new THREE.Box3();
   gltf.scene.traverse(o => {
@@ -102,6 +125,8 @@ async function loadSkull() {
   });
   if (!box.isEmpty()) { box.getCenter(stage.center); stage.center.z = 0; stage.size = box.getSize(new THREE.Vector3()); stage.radius = stage.size.length() * 0.5 * 0.86; }
   stage.finishBone(lighting);
+  progress(95);
+  await new Promise(resolve => requestAnimationFrame(resolve));
   stage.preset(Q.get('v') || 'reset', 1);
 }
 
@@ -629,6 +654,10 @@ function quizRender(focus) {
 
 // ============================================================================ wiring
 function wire() {
+  const toolbar = $('.topbar');
+  new ResizeObserver(() => {
+    $('#stage').style.setProperty('--toolbar-end', (toolbar.offsetTop + toolbar.offsetHeight + 8) + 'px');
+  }).observe(toolbar);
   for (const b of $$('#seg-split button')) b.addEventListener('click', () => { setSplit(b.dataset.split); stage.preset(b.dataset.split === 'tray' ? 'medial' : b.dataset.split === 'floor' ? 'floor' : lastView === 'floor' ? 'reset' : lastView); if (b.dataset.split === 'floor') lastView = 'floor'; else if (lastView === 'floor') lastView = 'reset'; });
   $('#floor-h').addEventListener('input', e => { stage.setFloorHeight(e.target.value / 100); labels.invalidate(); });
   for (const b of $$('#seg-halves button')) b.addEventListener('click', () => { stage.setHalves(b.dataset.halves); for (const x of $$('#seg-halves button')) x.setAttribute('aria-pressed', x === b); labels.invalidate(); });
@@ -666,7 +695,7 @@ function wire() {
     const h = stage.pick(e.clientX, e.clientY), id = h && h.part.termId;
     select(id && app.byId.has(id) ? id : null, { fly: false });
   });
-  window.addEventListener('keydown', e => { const typing = /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '');
+  window.addEventListener('keydown', e => { if ($('#app').inert) return; const typing = /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '');
     if ((e.key === 'f' || e.key === 'F') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); setFull(!$('#app').classList.contains('full')); }
     if (e.key === 'Escape') { if ($('#app').classList.contains('full')) setFull(false); else if ($('#app').dataset.sheet) sheet(''); else if (!app.quiz) select(null); } if (e.key === '/' && document.activeElement !== $('#search')) { e.preventDefault(); $('#search').focus(); } });
 }

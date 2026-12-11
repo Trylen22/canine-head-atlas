@@ -115,6 +115,7 @@ export class Stage {
     this.dirty = true;
   }
   resize() {
+    if (this.titleFrame) return;
     const w = Math.max(2, this.host.clientWidth), h = Math.max(2, this.host.clientHeight);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
@@ -469,6 +470,7 @@ export class Stage {
   }
 
   _tick() {
+    if (this.titleFrame) return this.titleFrame(performance.now());
     const now = performance.now();
     const a = this._splitAnim;
     if (a) {

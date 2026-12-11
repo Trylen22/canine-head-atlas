@@ -354,3 +354,9 @@ button { cursor: pointer; }
 }
 .lbl { background: color-mix(in srgb, var(--panel) 93%, transparent); }
 .lbl.hot, .lbl.sel { box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 32%, transparent); }
+
+/* The panel width override above applies only while the panels are docked. */
+@media (max-width: 1100px) {
+  .app, .app.full { grid-template-columns: minmax(0, 1fr); }
+  .qfloat { top: var(--toolbar-end, 98px); }
+}
