@@ -32,7 +32,7 @@ const cutMeatTex = () => speckleTex('cutmeat', '#e9e9e9', ['rgba(120,120,120,.18
 export const KINDS = {
   bone:      { color: 0xe7d6b9, roughness: 0.79, sheenBone: true, grain: true, cap: 0xf1e8d4, capTex: 'bone', capRank: 9 },
   tooth:     { color: 0xf1ece0, roughness: 0.3, cap: 0xf4efe2, capRank: 9 },
-  cartilage: { color: 0xbdd6e4, roughness: 0.36, clearcoat: 0.17, transmission: .27, thickness: .022, cap: 0xe6eff4, capRank: 8 },
+  cartilage: { color: 0xe4dfd3, roughness: 0.42, clearcoat: 0.12, transmission: .12, thickness: .03, cap: 0xf2efe8, capRank: 8 },
   ligament:  { color: 0xe6dfcb, roughness: 0.55, cap: 0xe9e2d0, capRank: 7 },
   tendon:    { color: 0xe2d9c4, roughness: 0.45, cap: 0xe6dfcd, capRank: 7 },
   artery:    { color: 0xa63534, roughness: 0.46, clearcoat: .13, transmission: .08, thickness: .009, cap: 0x8e1c18, capRank: 6 },

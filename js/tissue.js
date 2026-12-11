@@ -159,7 +159,7 @@ float height;
          + texture2D(tissueTile,tissueP.xy)*w.z;
   roughnessFactor += .16*(f.b-.5) + .10*(f.a-.5);
   #ifdef TISSUE_CARTILAGE
-    diffuseColor.rgb *= mix(vec3(.72,.81,.88), vec3(1.18,1.12,1.06), f.b);
+    diffuseColor.rgb *= mix(vec3(.86,.85,.83), vec3(1.08,1.07,1.04), f.b);
     height = .00028*f.b + .00005*f.a;
   #elif defined(TISSUE_NOSE)
     diffuseColor.rgb *= .35 + .57*f.r + .36*f.g + .23*f.b;
