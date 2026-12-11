@@ -248,6 +248,21 @@ export function buildTube(rec) {
 }
 
 const TENDON = [1.55, 2.2, 2.35];   // multiplies the muscle base colour up to tendon white
+// Baked by tools/mastication.py. Each side follows its own CT surface.
+// Six little-endian shorts per vertex followed by unsigned triangle indices.
+export function buildBelly({ count, mesh }) {
+  const bytes = Uint8Array.from(atob(mesh), c => c.charCodeAt(0));
+  const view = new DataView(bytes.buffer);
+  const b = new GB();
+  for (let i = 0; i < count * 12; i += 12) {
+    const read = offset => view.getInt16(i + offset, true) / 10000;
+    const tendon = read(10);
+    b.v(read(0), read(2), read(4), read(6), read(8), TENDON.map(c => lerp(1, c, tendon)));
+  }
+  for (let i = count * 12; i < bytes.length; i += 2) b.idx.push(view.getUint16(i, true));
+  return b.build({ outward: false, weld: false });
+}
+
 export function buildMuscle(rec, ctx = {}) {
   const curve = curveOf(rec.path), np = rec.path.length;
   const tn = rec.tendon ?? [0.07, 0.07];

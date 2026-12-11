@@ -5,7 +5,7 @@ import { Stage, LAYERS } from './scene.js';
 import { titleMenu } from './title.js';
 import { Labels } from './labels.js';
 import { kindOf, LAYER_SWATCH } from './materials.js';
-import { V, buildTube, buildMuscle, buildSheet, buildBlob } from './builders.js';
+import { V, buildTube, buildBelly, buildMuscle, buildSheet, buildBlob } from './builders.js';
 import { buildModel, tracheaParts } from './models.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -172,6 +172,8 @@ function buildStructure(rec) {
     }
     const b = buildTube(rec);
     addBoth({ ...base, geometry: b.geometry, kind: kindOf(rec.kind, 'duct'), anchor: b.anchor }, rec.mirror);
+  } else if (type === 'belly') {
+    for (const side of rec.sides) stage.addPart({ ...base, geometry: buildBelly(side), kind: 'muscle' });
   } else if (type === 'muscle') {
     ctx.lift = layer === 'ms_sup'; const b = buildMuscle(rec, ctx);
     addBoth({ ...base, geometry: b.geometry, kind: kindOf(rec.kind, 'muscle'), anchor: b.anchor }, rec.mirror);

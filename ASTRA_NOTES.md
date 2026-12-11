@@ -27,3 +27,19 @@ In the matched neurovascular images, I sampled the yellow nerve across the muzzl
 - No changes to the anatomical assets, term list, anchors, layer assignments, tube radii or structure geometry. No new anatomical interpretations. The soft tissues remain schematic. Some paths disappear behind other surfaces or end abruptly, as in the source. The fiber texture illustrates direction without asserting individual fascicle anatomy.
 - The warm edge light approximates scattering. The bench shadow is a soft gradient. The 343,118-byte `assets/cavity.bin` stores two lighting values per vertex for the whole skull and default Floor cut. It does not recompute contacts for every cut height or mandible position. A missing file or mismatched skull checksum leaves ordinary studio lighting intact.
 - `js/bake.js` is an optional maintenance helper, never imported during normal use. To regenerate after a future CT replacement, call `(await import('./js/bake.js')).bake(window.__atlas.stage)` after loading the whole skull at default cut height. Save the returned Uint8Array as `assets/cavity.bin` and update the FNV-1a checksum in `loadSkull`. No build step is needed to serve the site.
+
+## Muscles of mastication
+
+Each side has its own closed masseter and temporalis. The offline generator (`../tools/mastication.py`, outside this repo) shrink-wraps the deep faces to depth maps sampled from the CT. The masseter spans the underside and medial edge of the zygomatic arch to the masseteric fossa, ventral ramus and angle. The temporalis fills the fossa toward the sagittal and nuchal crests and narrows medial to the arch onto the coronoid. The two records in `structures.json` contain the indexed meshes, fiber coordinates and tendon shading.
+
+Matched 1440 × 900 Chrome captures on the RTX 4070 Laptop GPU, with Bone and superficial muscles on and labels off. Mandible controls affect bone only.
+
+| View | Before (63a7780) | After |
+| --- | --- | --- |
+| Left lateral | [Before](docs/astra/mastication/before-left.jpg) | [After](docs/astra/mastication/after-left.jpg) |
+| Dorsal | [Before](docs/astra/mastication/before-dorsal.jpg) | [After](docs/astra/mastication/after-dorsal.jpg) |
+| Mandible off | [Before](docs/astra/mastication/before-off.jpg) | [After](docs/astra/mastication/after-off.jpg) |
+
+Belly contours and tendon extent are estimates from bone landmarks. One masseter envelope represents all three strata, with fiber inclination varying by depth. Some of the unchanged parotid duct and auricular muscles pass beneath the new surfaces. A 0.32 mm voxel check found sampled bone surfaces up to about 1.5 mm inside the bellies.
+
+Both original pins remain clickable but lie inside the volumes. Suggested left surface positions in atlas units are `masseter-m [-0.2600, -0.2200, -0.5231]` and `temporalis-m [-0.3597, 0.2708, -0.4509]`. No anchors changed.
