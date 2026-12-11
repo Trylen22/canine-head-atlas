@@ -33,6 +33,7 @@ Open `index.html` through any static web server (GitHub Pages works as is).
   - Modeled from the topography in Evans & de Lahunta, *Guide to the Dissection of the Dog*, and Hermanson, de Lahunta & Evans, *Miller and Evans' Anatomy of the Dog*.
   - These are schematic study models, not dissection scans.
 - **Rendering:** [three.js](https://threejs.org) (MIT) and three-mesh-bvh (MIT), loaded from jsDelivr.
+- **Type:** Geist Serif (SIL Open Font License 1.1), bundled in `assets/fonts/`.
 
 ## Files
 

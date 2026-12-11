@@ -1,3 +1,4 @@
+@font-face { font-family: "Geist Serif"; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/GeistSerif-Regular.woff2") format("woff2"); }
 /* Layout: a prosection bench. Terms index on the left, the specimen in the middle on a neutral
    studio backdrop, dissection layers and the selected term on the right. Narrow screens keep the
    specimen full-bleed and move both panels into sheets behind a bottom tab bar. */
@@ -18,7 +19,7 @@
   --bad: #9b3b32;
   --shadow: 0 1px 2px rgba(20, 24, 28, .08), 0 8px 24px rgba(20, 24, 28, .08);
   --sans: "Source Sans 3", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --serif: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --serif: "Geist Serif", "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --gut-l: max(16px, env(safe-area-inset-left, 0px));
   --gut-r: max(16px, env(safe-area-inset-right, 0px));
 }
@@ -350,7 +351,7 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 
 :root[data-theme="dark"] .backdrop {
-  background: radial-gradient(ellipse at 50% 46%, #29323a, #11161b 55%, #07090b 90%);
+  background: #000;
 }
 .lbl { background: color-mix(in srgb, var(--panel) 93%, transparent); }
 .lbl.hot, .lbl.sel { box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 32%, transparent); }
