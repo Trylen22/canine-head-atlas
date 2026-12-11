@@ -41,14 +41,15 @@ export class Stage {
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.91;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.scene.add(new THREE.HemisphereLight(0xf5f7ff, 0xc99878, 0.31));
+    this.sky = new THREE.HemisphereLight(0xf5f7ff, 0xc99878, 0.31);
+    this.scene.add(this.sky);
     const key = this.key = new THREE.DirectionalLight(0xfff1dc, 3.15); this.keyDir = new THREE.Vector3(0.72, 1, -0.48).normalize();
     key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.005; key.shadow.radius = 5;
     const sc = key.shadow.camera; sc.left = -2.3; sc.right = 2.0; sc.top = 1.5; sc.bottom = -1.5; sc.near = 1; sc.far = 12; sc.updateProjectionMatrix();
     const key2 = this.key2 = new THREE.DirectionalLight(0xfff3e2, 0.92);
     this.scene.add(key, key.target, key2, key2.target);
-    const fill = new THREE.DirectionalLight(0xe0edff, 0.86); fill.position.set(0.8, 0.2, 2);   // strong enough that the ventral and medial views are never murky
-    const rim = new THREE.DirectionalLight(0xd1eaff, 2.3); rim.position.set(-2.7, 1.7, -6.8);
+    const fill = this.fill = new THREE.DirectionalLight(0xe0edff, 0.86); fill.position.set(0.8, 0.2, 2);   // strong enough that the ventral and medial views are never murky
+    const rim = this.rim = new THREE.DirectionalLight(0xd1eaff, 2.3); rim.position.set(-2.7, 1.7, -6.8);
     for (const l of [fill, rim]) { this.camera.add(l); this.camera.add(l.target); l.target.position.set(0, 0, -4); }
     this._aimKey();
 
@@ -95,7 +96,7 @@ export class Stage {
 
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
-    r.setAnimationLoop(t => this._tick(t));
+    r.setAnimationLoop(() => this._tick());
   }
 
   _aimKey() {
@@ -477,12 +478,20 @@ export class Stage {
     this.flyTo(world.clone().addScaledVector(dir, dist), world);
   }
 
-  _tick() {
+  // Resolve the destination before the title borrows the renderer.
+  prepareAtlas() {
+    this.titleFrame = null;
+    this.resize();
+    this._lastT = 0;
+    this._tick(true);
+  }
+
+  _tick(settle = false) {
     if (this.titleFrame) return this.titleFrame(performance.now());
     const now = performance.now();
     const a = this._splitAnim;
     if (a) {
-      const u = Math.min(1, Math.max(0, (now - a.t0) / a.dur));
+      const u = settle ? 1 : Math.min(1, Math.max(0, (now - a.t0) / a.dur));
       this.splitT = a.from + (a.to - a.from) * u;
       this._poseT = a.poseFrom + (a.poseTo - a.poseFrom) * ease(u);
       this._poseHalves(); this.refresh();
@@ -490,7 +499,7 @@ export class Stage {
     }
     const fa = this._floorAnim;
     if (fa) {
-      const u = Math.min(1, Math.max(0, (now - fa.t0) / fa.dur));
+      const u = settle ? 1 : Math.min(1, Math.max(0, (now - fa.t0) / fa.dur));
       this.floorT = fa.from + (fa.to - fa.from) * u;
       if (u >= 1) { this._floorAnim = null; if (fa.to === 0) { this.floor = false; this.floorT = 0; for (const p of this.parts) this._useAO(p); } }
       this._setFloorPlane(); this.refresh();
@@ -514,7 +523,7 @@ export class Stage {
     }
     const tw = this._tween;
     if (tw) {
-      const u = Math.min(1, Math.max(0, (now - tw.start) / tw.dur)), e = ease(u);
+      const u = settle ? 1 : Math.min(1, Math.max(0, (now - tw.start) / tw.dur)), e = ease(u);
       // swing around the target rather than cutting straight through the specimen
       const o0 = _v.copy(tw.p0).sub(tw.t0), o1 = _v2.copy(tw.p1).sub(tw.t1);
       const r = o0.length() + (o1.length() - o0.length()) * e;
@@ -537,7 +546,7 @@ export class Stage {
     this.renderer.render(this.scene, this.camera);
     if (pulseOnly && !this.moved) return;
     const moved = this.moved; this.moved = false;
-    for (const cb of this.frameCbs) cb(moved);
+    for (const cb of this.frameCbs) cb(moved && !settle);
   }
 
   // ------------------------------------------------------------------ picking

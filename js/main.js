@@ -76,6 +76,7 @@ async function boot() {
   if (!Q.get('layers')) setLayers(['bone', 'nv_sup', 'ms_sup']);
   stage.addShadow();
   $('#status').hidden = true;
+  if (!direct) view('left');
   title.finish();
   applyParams();
   labels.invalidate();

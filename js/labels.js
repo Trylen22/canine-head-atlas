@@ -59,7 +59,7 @@ export class Labels {
     const st = this.stage, W = st.width, H = st.height, now = performance.now();
     this.frame++;
     const quiz = this.app.isQuiz();
-    if (moved) { this.lastMove = now; clearTimeout(this._idle); this._idle = setTimeout(() => { this.occ.clear(); this.settled = true; this.update(false); }, 160); }
+    if (moved) { this.lastMove = now; clearTimeout(this._idle); this._idle = setTimeout(() => { this.occ.clear(); this.settled = true; if (!st.titleFrame) this.update(false); }, 160); }
     const refreshOcc = !moved || this.frame % 6 === 0;
     // which side of the cut the camera is on, for the labelled (left) half
     const split = st.splitT > 0; let camMedial = false;

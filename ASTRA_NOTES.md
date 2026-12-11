@@ -62,3 +62,9 @@ Matched 1440 × 900 Chrome screenshots with labels off, taken on the NVIDIA GeFo
 The silver attachment fades use the existing tendon weights plus estimated fades at the opposite ends of the two chewing muscles and the ends of muscle sheets. Warm grazing light approximates scattering. Vein folds affect shading only. The underlying paths, abrupt ends, intersections, attachment geometry and study pins are unchanged.
 
 Checked layer switching, mandible controls, whole and cut views, search, hover, selection and quiz pins. Also tested both quality settings with all layers on in a 412 × 915 touch viewport on the RTX. This does not measure phone GPU performance.
+
+## Title transition
+
+Explore and Quiz share a 1.14 s camera move and reveal. First entry lands on Left lateral. Returning through **Title screen** reverses the move and preserves the study view. The renderer prepares shadows, labels and a still of the atlas before moving the live CT skull into the same framing and light. Any key or click finishes the transition. Reduced motion cuts immediately, and study URLs still bypass the menu.
+
+Checked in Chrome on the RTX 4070 Laptop GPU with ANGLE OpenGL. At 1440 × 900 the longest measured animation-frame interval was 16.8 ms across Explore, return and Quiz. Also checked Quiz at 412 × 915 on the same GPU.
