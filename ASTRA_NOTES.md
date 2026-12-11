@@ -1,0 +1,29 @@
+# Canine Head Atlas · graphics and title screen
+
+## What changed
+
+- The existing PMREM studio and ACES tone mapping now use a warmer directional key, cooler rim, softer fill and explicit sRGB output. The slate backdrop and feathered bench shadow separate the specimen from the panels. Light mode is still available.
+- Bone has warm grazing light, more varied roughness and baked cavity shading. Gold nerves stand apart from ivory bone. Arteries and veins have softer highlights, muscle fibers follow the existing texture coordinates, and glands retain their modeled lobules.
+- Hover and selection add light at grazing angles. Label chips land on whole pixels and the leader lines have a contrasting underlay. The reset camera leaves more room around the muzzle and back of the head.
+- The title uses the actual CT meshes with a separate camera and lighting. Use arrows and Enter, tap a menu item, or press Escape to explore. Choosing a mode during loading queues it. Credits opens the README sources. Returning through **Title screen → Quiz** keeps the current score. Explore leaves quiz mode. Existing study and test URLs such as `?v=left&layers=bone` bypass the menu.
+- The title shares the atlas renderer. Its turntable runs at most 30 frames per second, stops with reduced motion, and has no active frame callback after entry. The atlas reuses the key shadow map during camera moves and retains adaptive shadow resolution. Phone panels now use the full available width, with the quiz strip below the wrapped controls.
+
+## Screenshot comparison
+
+Headless Google Chrome with SwiftShader, served by Python on localhost. Desktop captures are 1400 × 900. After the command-line checks, I used Chrome through Playwright to hold the viewport constant and wait for the WebGL canvas and labels to settle. The baseline uses the files from `92f47e5` and waits for its background lighting calculation.
+
+| View | Before | After |
+| --- | --- | --- |
+| Default layers | [Original](docs/astra/before-default.png) | [Updated](docs/astra/after-default.png) |
+| Left lateral, bone only | [Original](docs/astra/before-bone.png) | [Updated](docs/astra/after-bone.png) |
+| Left lateral, bone and both neurovascular layers, labels off | [Original](docs/astra/before-vessels.png) | [Updated](docs/astra/after-vessels.png) |
+| Title | — | [Desktop](docs/astra/title.png) · [412 × 915 touch viewport](docs/astra/title-phone.png) |
+
+In the matched neurovascular images, I sampled the yellow nerve across the muzzle and the bone directly below it (x 609–617, y 477–478 and 481–482, inclusive). The Euclidean distance between their mean 8-bit RGB values rose from 42 to 85. This is a local color comparison only.
+
+## Checks and limitations
+
+- Checked keyboard entry, credits, touch entry, quiz reveal and score retention, individual layers, mandible isolation, whole, bisected, tray and floor views, search and fly-to, fullscreen and the mobile layers sheet. SwiftShader and touch emulation do not establish real-device frame rates. At phone scale, adjacent quiz pins can still overlap when zoomed out.
+- No changes to the anatomical assets, term list, anchors, layer assignments, tube radii or structure geometry. No new anatomical interpretations. The soft tissues remain schematic. Some paths disappear behind other surfaces or end abruptly, as in the source. The fiber texture illustrates direction without asserting individual fascicle anatomy.
+- The warm edge light approximates scattering. The bench shadow is a soft gradient. The 343,118-byte `assets/cavity.bin` stores two lighting values per vertex for the whole skull and default Floor cut. It does not recompute contacts for every cut height or mandible position. A missing file or mismatched skull checksum leaves ordinary studio lighting intact.
+- `js/bake.js` is an optional maintenance helper, never imported during normal use. To regenerate after a future CT replacement, call `(await import('./js/bake.js')).bake(window.__atlas.stage)` after loading the whole skull at default cut height. Save the returned Uint8Array as `assets/cavity.bin` and update the FNV-1a checksum in `loadSkull`. No build step is needed to serve the site.
