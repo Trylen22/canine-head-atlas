@@ -119,14 +119,14 @@ function auricle(rec, M) {
   const HAIR = [0.33, 0.28, 0.24], INNER = [0.88, 0.72, 0.68], EDGE = [0.86, 0.9, 0.93];
   // haired skin outside, pale skin inside, cartilage showing at the cut base
   const earCol = (u, v, side) => { const base = side < 0 ? HAIR : INNER, k = smooth(0.0, 0.05, u); const sh = 0.9 + 0.1 * Math.sin(u * 40 + v * 9); return [lerp(EDGE[0], base[0] * sh, k), lerp(EDGE[1], base[1] * sh, k), lerp(EDGE[2], base[2] * sh, k)]; };
-  const parts = [{ key: 'cartilage', geometry: plate(leaf, { nu: 64, nv: 26, thick: 0.011, rim: 0.5, uv: [4, 2], color: earCol }), kind: 'skin', opts: { color: 0xffffff, opacity: 0.86 } }];
+  const parts = [{ key: 'cartilage', geometry: plate(leaf, { nu: 64, nv: 26, thick: 0.011, rim: 0.5, uv: [4, 2], color: earCol }), kind: 'cartilage' }];
   // anthelix: transverse ridge on the concave wall near the canal entrance
   const ridge = []; for (let i = 0; i <= 8; i++) { const v = lerp(0.3, 0.7, i / 8); ridge.push(leaf(0.17, v).addScaledVector(nrm(0.17, v), 0.004)); }
-  parts.push({ key: 'anthelix', geometry: sweep(curveOf(ridge), { n: 20, m: 8, size: t => { const r = 0.014 * Math.sin(Math.PI * (0.12 + 0.76 * t)); return [r, r]; }, round: true }), kind: 'skin', opts: { color: 0xd9b3a8 } });
+  parts.push({ key: 'anthelix', geometry: sweep(curveOf(ridge), { n: 20, m: 8, size: t => { const r = 0.014 * Math.sin(Math.PI * (0.12 + 0.76 * t)); return [r, r]; }, round: true }), kind: 'cartilage' });
   // tragus (rostral) and antitragus (caudal) guard the opening; the notch between them is the intertragic incisure
   const flap = (c, r, ry) => { const g = ellipsoid(r, { detail: 3, bump: 0.08 }); g.rotateY(ry); g.translate(c[0], c[1], c[2]); return g; };
-  parts.push({ key: 'tragus', geometry: flap([0.075, 0.035, -0.075], [0.04, 0.05, 0.014], -0.5), kind: 'skin', opts: { color: 0x8f8073 } });
-  parts.push({ key: 'antitragus', geometry: flap([-0.07, 0.03, -0.07], [0.036, 0.042, 0.013], 0.5), kind: 'skin', opts: { color: 0x8f8073 } });
+  parts.push({ key: 'tragus', geometry: flap([0.075, 0.035, -0.075], [0.04, 0.05, 0.014], -0.5), kind: 'cartilage' });
+  parts.push({ key: 'antitragus', geometry: flap([-0.07, 0.03, -0.07], [0.036, 0.042, 0.013], 0.5), kind: 'cartilage' });
   // marginal cutaneous sac: a small pouch of skin on the caudal margin of the pinna
   const sac = plate((u, v) => { const uu = lerp(0.3, 0.42, u), vv = lerp(0.0, 0.2, v); return leaf(uu, vv).addScaledVector(nrm(uu, vv), -0.012 - 0.012 * Math.sin(Math.PI * u) * Math.sin(Math.PI * v)); }, { nu: 10, nv: 8, thick: 0.008 });
   parts.push({ key: 'cutaneousSac', geometry: sac, kind: 'skin', opts: { color: 0x85776b } });

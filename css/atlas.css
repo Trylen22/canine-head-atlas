@@ -173,7 +173,7 @@ button { cursor: pointer; }
 .quiz .bar i { display: block; height: 100%; }
 .quiz .bar .g { background: var(--good); } .quiz .bar .b { background: var(--bad); }
 .quiz label.f { display: grid; gap: 3px; font-size: 12px; color: var(--fg-3); margin-top: 8px; }
-.quiz select { height: 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-2); padding: 0 6px; font-size: 13.5px; min-width: 0; width: 100%; }
+.quiz select, #quality { height: 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-2); padding: 0 6px; font-size: 13.5px; min-width: 0; width: 100%; }
 .quiz .q { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
 .quiz .q .pn { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); }
 .quiz .q .ans { font: 600 17px/1.25 var(--serif); margin: 6px 0 2px; overflow-wrap: anywhere; }

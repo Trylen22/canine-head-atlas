@@ -43,3 +43,22 @@ Matched 1440 × 900 Chrome captures on the RTX 4070 Laptop GPU, with Bone and su
 Belly contours and tendon extent are estimates from bone landmarks. One masseter envelope represents all three strata, with fiber inclination varying by depth. Some of the unchanged parotid duct and auricular muscles pass beneath the new surfaces. A 0.32 mm voxel check found sampled bone surfaces up to about 1.5 mm inside the bellies.
 
 Both original pins remain clickable but lie inside the volumes. Suggested left surface positions in atlas units are `masseter-m [-0.2600, -0.2200, -0.5231]` and `temporalis-m [-0.3597, 0.2708, -0.4509]`. No anchors changed.
+
+## Tissue realism
+
+Open **Layers → Quality** to switch between High and Standard. High adds transmission, thickness and color attenuation to cartilage and vessels. Standard skips the extra render pass and retains the surface detail. Standard is the default for coarse pointers and screens up to 760 CSS pixels wide. The browser remembers the setting.
+
+Matched 1440 × 900 Chrome screenshots with labels off, taken on the NVIDIA GeForce RTX 4070 Laptop GPU using ANGLE OpenGL. The baseline is `8606a75`. The updated views use High. Both sets use the same studio lights, bone material and cameras.
+
+| View | Before | After |
+| --- | --- | --- |
+| Left lateral, bone and superficial muscles | [Before](docs/astra/tissue/before-left.jpg) | [After](docs/astra/tissue/after-left.jpg) |
+| Masseter and temporalis | [Before](docs/astra/tissue/before-jaw.jpg) | [After](docs/astra/tissue/after-jaw.jpg) |
+| Bone, nerves and vessels at both depths | [Before](docs/astra/tissue/before-vessels.jpg) | [After](docs/astra/tissue/after-vessels.jpg) |
+| Planum nasale and lips | [Before](docs/astra/tissue/before-nose.jpg) | [After](docs/astra/tissue/after-nose.jpg) |
+
+`js/tissue.js` generates two shared textures locally. The 512² tile follows the existing fiber coordinates on muscles, nerves and vessels. Its transverse slope breaks up reflections on the thin muscle clearcoat. The 256² tile uses irregular cells projected from three axes for gland lobules, nose leather and finer skin detail. The pinna, anthelix, tragus and antitragus now show exposed cartilage. The cutaneous sac retains its skin material.
+
+The silver attachment fades use the existing tendon weights plus estimated fades at the opposite ends of the two chewing muscles and the ends of muscle sheets. Warm grazing light approximates scattering. Vein folds affect shading only. The underlying paths, abrupt ends, intersections, attachment geometry and study pins are unchanged.
+
+Checked layer switching, mandible controls, whole and cut views, search, hover, selection and quiz pins. Also tested both quality settings with all layers on in a 412 × 915 touch viewport on the RTX. This does not measure phone GPU performance.

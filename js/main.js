@@ -66,6 +66,10 @@ async function boot() {
   for (const rec of [...structs.filter(r => !late(r)), ...structs.filter(late)]) { try { buildStructure(rec); } catch (e) { bad++; console.warn('structure', rec && rec.id, e); } }
   if (bad) console.warn(bad + ' structure records could not be built');
   for (const p of stage.parts) { if (!app.named.has(p.name)) app.named.set(p.name, []); app.named.get(p.name).push(p); }
+  const quality = $('#quality');
+  quality.value = store.get('quality') || (matchMedia('(pointer: coarse), (max-width: 760px)').matches ? 'standard' : 'high');
+  stage.setQuality(quality.value);
+  quality.onchange = () => { store.set('quality', quality.value); stage.setQuality(quality.value); };
   loadAnchors(anchorsRaw || {});
   markPlaced();
   stage.setTagHidden('eye:cut', true);
@@ -173,7 +177,7 @@ function buildStructure(rec) {
     const b = buildTube(rec);
     addBoth({ ...base, geometry: b.geometry, kind: kindOf(rec.kind, 'duct'), anchor: b.anchor }, rec.mirror);
   } else if (type === 'belly') {
-    for (const side of rec.sides) stage.addPart({ ...base, geometry: buildBelly(side), kind: 'muscle' });
+    for (const side of rec.sides) stage.addPart({ ...base, geometry: buildBelly(side), opts: { ...opts, belly: true }, kind: 'muscle' });
   } else if (type === 'muscle') {
     ctx.lift = layer === 'ms_sup'; const b = buildMuscle(rec, ctx);
     addBoth({ ...base, geometry: b.geometry, kind: kindOf(rec.kind, 'muscle'), anchor: b.anchor }, rec.mirror);
@@ -183,7 +187,7 @@ function buildStructure(rec) {
     const b = buildSheet({ wrap: sup ? 0.3 : 0.1, ...rec }, ctx); ctx.over = null;
     const isMuscle = term ? /\bm{1,2}\.(\s|$)/.test(term.term) : true;
     const kind = rec.kind ? kindOf(rec.kind, 'muscle') : isMuscle ? 'muscle' : /palate/.test(termId || '') ? 'mucosa' : 'fascia';
-    const sp = addBoth({ ...base, geometry: b.geometry, kind, anchor: b.anchor }, rec.mirror); sp.isSheet = true;
+    const sp = addBoth({ ...base, geometry: b.geometry, kind, opts: { ...opts, sheet: true }, anchor: b.anchor }, rec.mirror); sp.isSheet = true;
   } else if (type === 'blob') {
     const b = buildBlob(rec);
     addBoth({ ...base, geometry: b.geometry, kind: kindOf(rec.kind, 'gland'), anchor: b.anchor }, rec.mirror);

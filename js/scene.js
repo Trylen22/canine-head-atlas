@@ -6,7 +6,7 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
-import { makeMaterial, makeCapMaterial, capRank } from './materials.js';
+import { KINDS, makeMaterial, makeCapMaterial, capRank } from './materials.js';
 
 export const LAYERS = ['bone', 'nv_sup', 'nv_deep', 'ms_sup', 'ms_deep'];
 const EPS_SIDE = 0.004;          // 0.4 mm over the median plane still counts as one-sided
@@ -137,8 +137,8 @@ export class Stage {
     _box.copy(g.boundingBox).applyMatrix4(matrix);
     const side = _box.max.z <= EPS_SIDE ? 'L' : _box.min.z >= -EPS_SIDE ? 'R' : 'X';
     const layer = LAYERS.includes(spec.layer) ? spec.layer : 'ms_deep';
-    const mat = makeMaterial(spec.kind, spec.opts);
-    mat.vertexColors = !!g.attributes.color;
+    const mat = makeMaterial(spec.kind, spec.opts, g);
+    mat.vertexColors = !!g.attributes.color && spec.kind !== 'cartilage'; // The pinna carries skin tints.
     const part = {
       id: this.parts.length, name: spec.name || spec.termId || spec.kind, termId: spec.termId || null, layer, kind: spec.kind,
       geometry: g, matrix, inv: matrix.clone().invert(), side, mats: [mat], meshes: {}, stencils: [], noPick: !!spec.noPick,
@@ -248,6 +248,14 @@ export class Stage {
     this.gL.visible = this.halves !== 'right' || this.splitT === 0;
     this.gR.visible = this.halves !== 'left' || this.splitT === 0;
     this.dirty = this.moved = true;
+  }
+  setQuality(level) {
+    for (const p of this.parts) {
+      const amount = KINDS[p.kind]?.transmission;
+      if (!amount) continue;
+      for (const m of p.mats) m.transmission = level === 'high' ? amount : 0;
+    }
+    this.invalidate();
   }
   setLayer(key, st) { Object.assign(this.layers[key], st); this.refresh(); }
   setSelected(parts) {
