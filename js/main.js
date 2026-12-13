@@ -87,7 +87,7 @@ async function loadSkull(progress) {
   // The skull ships as base64 inside JSON (assets/skull.glb.json) because the claude.ai artifact host
   // does not serve .glb; any static host serves .json. Falls back to the raw .glb if the JSON is missing.
   let gltf, bin;
-  const cavity = fetch('assets/cavity.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  const cavity = fetch('assets/cavity.bin?v=20261213a').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   try {
     const response = await fetch('assets/skull.glb.json?v=20261208b', { cache: 'no-cache' });
     if (!response.ok) throw new Error(response.statusText);
